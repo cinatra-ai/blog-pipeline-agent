@@ -6,7 +6,7 @@
 // same module of their own packs. An agent ships a flow and skills, no code the
 // host runs. The pipeline's own graph now does the same with its own steps, right
 // after the start, so a pick that cannot be used ends the run before an idea is
-// taken (the work step here is prepare_ideas):
+// taken (the work step here is release_lapsed_claims, the first stored-ideas step):
 //
 //   brand_voice_wrap (template) -> brand_voice_check (jq extract) ->
 //   brand_voice_branch: pick -> read_brand_voice (the host's artifact_content_read,
@@ -41,7 +41,7 @@ const oas = JSON.parse(readFileSync(join(root, "cinatra", "oas.json"), "utf8"));
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const refs = oas.$referenced_components;
 
-const WORK = "prepare_ideas";
+const WORK = "release_lapsed_claims";
 const CONTEXT = "start";
 
 const BRAND_VOICE = "@cinatra-ai/brand-voice-artifact";
@@ -363,11 +363,7 @@ test("the closing sentences are the module's, one step each, and each ends the r
 });
 
 test("no brand-voice code is left: no tool module, no declaration, no step that calls it", () => {
-  assert.deepEqual(
-    manifest.cinatra.tools.map((t) => t.name),
-    ["stored_ideas"],
-    "stored_ideas is the one tool module this pack still declares",
-  );
+  assert.equal(manifest.cinatra.tools, undefined, "the pack declares no tool module at all");
   assert.equal(existsSync(join(root, "cinatra", "tools", "brand-voice-text.mjs")), false);
   assert.doesNotMatch(JSON.stringify(oas), /"name":"brand_voice_text"/);
 });

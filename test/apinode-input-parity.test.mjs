@@ -107,24 +107,18 @@ test("every placeholder an API step reads is an input it declares", () => {
   assert.deepEqual(unspoken, [], "no API step reads a placeholder it never declares");
 });
 
-test("the reservation step still validates the pick against the list it was offered", () => {
-  const reserve = oas.$referenced_components.reserve_idea;
-  assert.equal(reserve.component_type, "ApiNode");
-  const declared = reserve.inputs.map((i) => i.title);
-  assert.ok(declared.includes("ideas"), "the offered list stays an input of the reservation");
-  // The reservation travels through the host's one generic dispatch, so the
-  // step's own call lives one level in, under the declared name it asks for.
-  assert.equal(reserve.data.tool, "extension_tool");
-  assert.equal(reserve.data.input.name, "stored_ideas");
-  const offered = reserve.data.input.input.offered;
-  assert.match(offered, /\{\{\s*ideas\s*\|\s*tojson\s*\}\}/, "and the body sends that list on");
-  assert.match(
-    offered,
-    /\{#[^#]*\{\{\s*ideas\s*\}\}[^#]*#\}/,
-    "with the sentinel that keeps the filtered name visible to the runtime",
-  );
-  assert.ok(
-    offered.replace(/\{#[^#]*#\}/g, "").trim().startsWith("{{"),
-    "the sentinel renders to nothing, so the value the step sends is unchanged",
-  );
+test("the pick is still validated against the list it was offered, by a template step", () => {
+  // cinatra#5107: the reservation's check is the flow's own template and extract
+  // steps, which render the offered list with {{ ideas | tojson }}; a template
+  // step declares its inputs itself, so no sentinel is needed, and the API steps
+  // that write the reservation name only bare placeholders.
+  const parts = oas.$referenced_components;
+  const wrap = parts.reserve_pick_wrap;
+  assert.equal(wrap.component_type, "PluginTemplateNode");
+  assert.ok(wrap.inputs.map((i) => i.title).includes("ideas"), "the offered list stays an input of the check");
+  assert.match(wrap.template, /\{\{\s*ideas\s*\|\s*tojson/, "and the check reads that list");
+  for (const id of ["reserve_write", "complete_write", "release_lapsed_claims"]) {
+    assert.equal(parts[id].component_type, "ApiNode");
+    assert.doesNotMatch(JSON.stringify(parts[id].data), /\{\{[^}]*\|/, `${id} uses no filtered placeholder`);
+  }
 });

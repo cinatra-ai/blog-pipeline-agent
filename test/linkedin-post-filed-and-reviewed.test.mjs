@@ -5,18 +5,16 @@
 // post-draft type, fed by the LinkedIn writer; that write and the step that names
 // it standing between the writer and the LinkedIn pause on every road; the
 // LinkedIn pause carrying the artifact-review marker and the run filling the input
-// it names through the declared tool's `review` operation; the set naming the
-// LinkedIn post alone, in the shape the review core parses; the end node binding
-// nothing; and the declared module filing the set it is handed without touching a
-// table.
+// it names through the host's artifacts_get with the set echoed (cinatra#5107: the
+// pack's own `review` module operation is gone); the set naming the LinkedIn post
+// alone, in the shape the review core parses; the end node binding nothing; and
+// the step touching no table.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-
-import { extensionTool } from "../cinatra/tools/stored-ideas.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const oas = JSON.parse(readFileSync(join(root, "cinatra", "oas.json"), "utf8"));
@@ -26,7 +24,12 @@ const parts = oas.$referenced_components;
 // a pick that cannot be used ends the run before anything else runs) is no road
 // of the run's work; test/brand-voice-steps.test.mjs holds those roads.
 const BRAND_VOICE_ENDING = "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used";
-const endsAtBrandVoice = (road) => road.some((id) => parts[id]?.metadata?.cinatra?.purpose === BRAND_VOICE_ENDING);
+// A road that ends at a refused idea step (cinatra#5107: a pick or a reservation
+// that cannot be used fails the run) is no road of the run's work either;
+// test/stored-ideas-flow.test.mjs holds those roads.
+const IDEA_ENDING = "plain-language-ending-of-a-refused-idea-step";
+const endsAtBrandVoice = (road) =>
+  road.some((id) => [BRAND_VOICE_ENDING, IDEA_ENDING].includes(parts[id]?.metadata?.cinatra?.purpose));
 
 const LINKEDIN_EXTENSION = "@cinatra-ai/linkedin-artifacts";
 const LINKEDIN_TYPE = "@cinatra-ai/linkedin:post-draft";
@@ -126,10 +129,10 @@ test("the LinkedIn review step carries the marker, and the run fills the input i
   const { id } = projectionStep();
   const node = parts[id];
   assert.equal(node.component_type, "ApiNode");
-  assert.equal(node.data.tool, "extension_tool");
-  assert.equal(node.data.input.name, "stored_ideas");
-  assert.deepEqual(Object.keys(node.data.input.input).sort(), ["op", "reviewTargets"]);
-  assert.equal(node.data.input.input.op, "review");
+  assert.equal(node.data.tool, "artifacts_get", "the host's generic read, which checks the post is there");
+  assert.deepEqual(Object.keys(node.data.input).sort(), ["artifactId", "reviewTargets"]);
+  assert.equal(node.data.input.artifactId, "{{ linkedinArtifactId }}");
+  assert.equal(node.metadata.cinatra.riskClass, "read_only");
   assert.equal(node.data.result_input_passthrough, true);
   assert.equal(node.data.result_id_field, "ok");
   assert.equal(node.data.agent_run_id, "{{ cinatra_run_id }}");
@@ -137,7 +140,7 @@ test("the LinkedIn review step carries the marker, and the run fills the input i
 
 test("the LinkedIn review names the LinkedIn post alone, in the shape the review core parses", () => {
   const { id, named } = projectionStep();
-  const template = parts[id].data.input.input[named];
+  const template = parts[id].data.input[named];
   assert.equal(typeof template, "string", "one JSON array string, which is what is parsed");
   const rendered = template.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g, (_m, name) => `RENDERED-${name}`);
   const targets = JSON.parse(rendered);
@@ -178,59 +181,13 @@ test("the end node binds nothing: the LinkedIn post is filed during the run, not
   assert.deepEqual(oas.outputs.map((o) => o.title).sort(), ["linkedinPost", "linkedinTitle"]);
 });
 
-/** Ports that record every data call and every filing. */
-function recordingPorts() {
-  const calls = [];
-  const filed = [];
-  const record = (operation) => async (request) => {
-    calls.push({ operation, ...request });
-    return {};
-  };
-  return {
-    calls,
-    filed,
-    data: {
-      select: record("select"),
-      insertIfAbsent: record("insertIfAbsent"),
-      updateWhere: record("updateWhere"),
-    },
-    artifacts: {
-      list: record("list"),
-      contentRead: record("contentRead"),
-    },
-    review: {
-      file(targets) {
-        filed.push(targets);
-      },
-    },
-    clock: { now: () => new Date("2026-09-30T00:00:00.000Z") },
-  };
-}
-
-test("the declared module files the set it is handed and touches no table", async () => {
-  const reference = { artifactId: "linkedin-1", representationRevisionId: "linkedin-rev-1" };
-  const p = recordingPorts();
-  const result = await extensionTool({
-    input: { op: "review", reviewTargets: JSON.stringify([reference]) },
-    ports: p,
-  });
-  assert.deepEqual(result, { ok: true });
-  assert.deepEqual(p.filed, [[reference]], "the parsed set is filed once");
-  assert.deepEqual(p.calls, [], "no data call and no read");
-
-  const unreadable = recordingPorts();
-  await extensionTool({ input: { op: "review", reviewTargets: "{not json" }, ports: unreadable });
-  assert.deepEqual(unreadable.filed, ["{not json"], "a set it cannot read is filed as it arrived");
-  assert.deepEqual(unreadable.calls, []);
-
-  const missing = recordingPorts();
-  await extensionTool({ input: { op: "review" }, ports: missing });
-  assert.equal(missing.filed.length, 1, "a missing set is still handed to the host");
-  assert.equal(missing.filed[0], undefined);
-  assert.deepEqual(missing.calls, []);
-
-  const empty = recordingPorts();
-  await extensionTool({ input: { op: "review", reviewTargets: "[]" }, ports: empty });
-  assert.deepEqual(empty.filed, [[]], "an empty set is still handed to the host");
-  assert.deepEqual(empty.calls, []);
+test("the review step touches no table and echoes the set it is handed", () => {
+  const { id, named } = projectionStep();
+  const node = parts[id];
+  assert.notEqual(node.data.tool, "extension_data");
+  assert.deepEqual(node.outputs.map((o) => o.title), [named], "its one output is the echoed set");
+  assert.equal(edgeInto(GATE, named).source_output, named);
+  const artifact = edgeInto(id, "linkedinArtifactId");
+  assert.equal(artifact.source_node.$component_ref, linkedinWrites()[0]);
+  assert.equal(artifact.source_output, "artifactId");
 });

@@ -126,7 +126,7 @@ test("#3035: every context slot an embedded agent keeps is answered by the pipel
 });
 
 for (const [subflow, slot, consumer, answeredBy] of [
-  [WRITER, "draftContext", "blog-draft-writer-agent__write", ["reserve_idea", "idea", "draft_flow", "idea"]],
+  [WRITER, "draftContext", "blog-draft-writer-agent__write", ["reserve_pick", "idea", "draft_flow", "idea"]],
   [IMAGE, "imagePromptContext", "blog-image-generator-agent__generate", ["draft_flow", "content", "image_flow", "post"]],
 ]) {
   test(`#3035: ${slot} is answered by the step in front of it, and its input gets no references`, () => {
