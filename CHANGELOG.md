@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.8 — 2026-11-30
+
+- fix: the version rises with the changed flow, so an installation that decides by version takes the newer flow (the stored-ideas gate runs with the flow's own steps, the two children's brand voice steps are embedded again, and no tool module remains)
+
 ## v0.2.4 — 2026-09-17
 
 - fix: the step that asks a person to pick a stored blog idea draws its list again — the select-idea gate surfaces its declared inputs, so the ideas on offer and the reason behind the offer reach the step instead of leaving it saying there is nothing to pick (#65)
