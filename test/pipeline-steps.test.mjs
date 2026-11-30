@@ -21,6 +21,12 @@ const oas = JSON.parse(readFileSync(join(root, "cinatra", "oas.json"), "utf8"));
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const parts = oas.$referenced_components;
 
+// A road that ends at one of the brand voice's closing sentences (cinatra#5107:
+// a pick that cannot be used ends the run before anything else runs) is no road
+// of the run's work; test/brand-voice-steps.test.mjs holds those roads.
+const BRAND_VOICE_ENDING = "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used";
+const endsAtBrandVoice = (road) => road.some((id) => parts[id]?.metadata?.cinatra?.purpose === BRAND_VOICE_ENDING);
+
 const IDEA_TYPE = "@cinatra-ai/blog-idea-artifact:blog-idea";
 
 /** Every node of the pipeline's OWN graph, in control-flow order from the start. */
@@ -361,14 +367,18 @@ test("the run parks for the brand-voice pick before any draft is written", () =>
   assert.equal(slot.selectionMode, "interactive", "a person picks; nothing is picked for them");
   assert.equal(parts.brand_voice_gate, undefined, "the free-text pause is gone");
   // The host puts the list step in front of the start's own successor, and that
-  // successor is the step that takes the pick and reads its text: the brand
-  // voice comes first, then the stored ideas, then everything else.
+  // successor is the step that takes the pick (the template step in front of the
+  // brand voice's check, cinatra#5107); the pick is checked and its text read
+  // before anything else: the brand voice comes first, then the stored ideas,
+  // then everything else.
   const after = (id) =>
     oas.control_flow_connections.filter((e) => e.from_node.$component_ref === id).map((e) => e.to_node.$component_ref);
-  assert.deepEqual(after("start"), ["read_brand_voice"], "the read of the pick is the start's only successor");
-  assert.deepEqual(after("read_brand_voice"), ["prepare_ideas"], "the stored ideas come after the brand voice");
+  assert.deepEqual(after("start"), ["brand_voice_wrap"], "the brand voice's check is the start's only successor");
+  const into = (id) =>
+    oas.control_flow_connections.filter((e) => e.to_node.$component_ref === id).map((e) => [e.from_node.$component_ref, e.from_branch]);
+  assert.deepEqual(into("prepare_ideas"), [["brand_voice_text_branch", "text"]], "the stored ideas come only after a usable brand voice");
   assert.ok(
-    (parts.read_brand_voice.inputs ?? []).some((i) => i.title === "brandVoiceContextSlotBindings"),
+    (parts.brand_voice_wrap.inputs ?? []).some((i) => i.title === "brandVoiceContextSlotBindings"),
     "the start's successor is the step that takes the pick",
   );
   assert.ok(at("read_brand_voice") < at("prepare_ideas") && at("prepare_ideas") < at("draft_flow"));
@@ -617,6 +627,7 @@ test("every road from the start to the end passes the four pauses, in the walk's
     for (const to of next.get(id) ?? []) walk(to, here);
   };
   walk(oas.start_node.$component_ref, []);
+  roads.splice(0, roads.length, ...roads.filter((road) => !endsAtBrandVoice(road)));
   assert.ok(roads.length > 0, "at least one road reaches the end");
   for (const road of roads) {
     const seen = gates.map((g) => road.indexOf(g));

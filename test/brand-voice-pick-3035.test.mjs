@@ -123,26 +123,28 @@ test("#3035 brand-voice pick: the pick satisfies the brand-voice slot of every e
     // The host hands the pick down on a start-node input typed string
     // (`_ensure_input` in the loader), and the typed graph refuses an edge from a
     // string into an array. The pick names a stored artifact and carries none of
-    // its text, so the one step of the child that takes it is the child's read
-    // step: it takes the pick as text and reads the brand voice's text through
-    // the tool `brand_voice_text`, which this pack declares too, because the host
-    // resolves a tool against the pack whose run calls it.
+    // its text, so the one step of the child that takes it is the template step
+    // in front of the child's own check (cinatra#5107: flow steps, no tool
+    // module): it takes the pick as text; the check and the host's own content
+    // read (artifact_content_read, admitted by the RUN package's declared
+    // brand-voice dependency, which this pack declares) follow it.
     const short = pkg.split("/")[1];
     const takers = Object.entries(def.$referenced_components)
       .filter(([, c]) => (c?.inputs ?? []).some((i) => i.title === `${child.slotId}ContextSlotBindings`))
       .map(([id]) => id);
-    assert.deepEqual(takers, [`${short}__read_brand_voice`], `${pkg}: only its read step takes the pick`);
-    const read = def.$referenced_components[`${short}__read_brand_voice`];
+    assert.deepEqual(takers, [`${short}__brand_voice_wrap`], `${pkg}: only its check's template step takes the pick`);
+    const wrap = def.$referenced_components[`${short}__brand_voice_wrap`];
     assert.deepEqual(
-      read.inputs.filter((i) => i.title === `${child.slotId}ContextSlotBindings`).map((i) => i.type),
+      wrap.inputs.filter((i) => i.title === `${child.slotId}ContextSlotBindings`).map((i) => i.type),
       ["string"],
       `${pkg} takes ${child.slotId}ContextSlotBindings as text`,
     );
-    assert.equal(read.data.tool, "extension_tool");
-    assert.equal(read.data.input.name, "brand_voice_text");
-    // The child's work step writes from the text the read step gives.
+    const read = def.$referenced_components[`${short}__read_brand_voice`];
+    assert.equal(read.data.tool, "artifact_content_read");
+    assert.equal(read.data.input.objectType, "@cinatra-ai/brand-voice-artifact:guide");
+    // The child's work step writes from the text the text's check gives.
     const textEdges = def.data_flow_connections.filter(
-      (e) => e.source_node.$component_ref === `${short}__read_brand_voice` && e.source_output === "brandVoiceText",
+      (e) => e.source_node.$component_ref === `${short}__brand_voice_text` && e.source_output === "brandVoiceText",
     );
     assert.equal(textEdges.length, 1, `${pkg}: the brand voice's text reaches one step`);
   }
@@ -165,9 +167,10 @@ test("#3035 brand-voice pick: the draft step no longer receives a voice string f
 
 test("#3035 brand-voice pick: the pipeline's own graph takes its pick, so the host mounts the slot", () => {
   // The loader refuses a declared slot that no step of the flow's own graph
-  // takes. This flow's own read step takes the pick, right after the start, and
-  // reads its text through the declared tool, so a brand voice that cannot be
-  // read (a PDF) stops the run before any idea is taken or any draft is written.
+  // takes. This flow's own check takes the pick, right after the start, and the
+  // host's own content read reads its text (cinatra#5107: flow steps, no tool
+  // module), so a brand voice that cannot be read (a PDF) stops the run before
+  // any idea is taken or any draft is written.
   const own = new Set(oas.nodes.map((n) => n.$component_ref));
   const consumers = Object.entries(refs).filter(
     ([id, c]) =>
@@ -175,16 +178,17 @@ test("#3035 brand-voice pick: the pipeline's own graph takes its pick, so the ho
       c?.component_type !== "Flow" &&
       (c?.inputs ?? []).some((i) => i.title === "contextSlotBindings" || i.title === "brandVoiceContextSlotBindings"),
   );
-  assert.deepEqual(consumers.map(([id]) => id), ["read_brand_voice"]);
-  const read = refs.read_brand_voice;
-  const input = read.inputs.find((i) => i.title === "brandVoiceContextSlotBindings");
+  assert.deepEqual(consumers.map(([id]) => id), ["brand_voice_wrap"]);
+  const wrap = refs.brand_voice_wrap;
+  const input = wrap.inputs.find((i) => i.title === "brandVoiceContextSlotBindings");
   assert.equal(input.type, "array", "in its own graph the flow takes the pick as the list itself");
-  assert.equal(read.data.tool, "extension_tool");
-  assert.equal(read.data.input.name, "brand_voice_text");
   assert.equal(
-    read.data.input.input.bindings,
-    "{# pyagentspec-input-hint (do not remove): {{ brandVoiceContextSlotBindings }} #}{{ brandVoiceContextSlotBindings | tojson }}",
+    wrap.template,
+    "{\"bindings\": {{ brandVoiceContextSlotBindings | tojson | replace('`', '\\\\u0060') }}}",
   );
+  const read = refs.read_brand_voice;
+  assert.equal(read.data.tool, "artifact_content_read");
+  assert.equal(read.data.input.objectType, "@cinatra-ai/brand-voice-artifact:guide");
   assert.equal(read.data.agent_run_id, "{{ cinatra_run_id }}");
 });
 

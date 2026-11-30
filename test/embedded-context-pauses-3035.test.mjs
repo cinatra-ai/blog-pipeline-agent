@@ -188,27 +188,61 @@ for (const [subflow, slot, consumer, answeredBy] of [
   });
 }
 
-test("#3035: each embedded agent still runs start, brand voice, its own step, end", () => {
+test("#3035: each embedded agent still runs start, its brand-voice steps, its own step, end", () => {
   for (const [subflow, short, work] of [
     [WRITER, "blog-draft-writer-agent", "write"],
     [IMAGE, "blog-image-generator-agent", "generate"],
   ]) {
+    // The brand voice is the agent's own flow steps (cinatra#5107): a check of
+    // the pick, the host's content read, a check of the text, and one closing
+    // sentence per refusal, each of which ends the agent's run.
     const def = refs[subflow];
+    const p = (id) => `${short}__${id}`;
     const edges = def.control_flow_connections.map(
-      (e) => `${e.from_node.$component_ref}>${e.to_node.$component_ref}`,
+      (e) => `${e.from_node.$component_ref}${e.from_branch ? `.${e.from_branch}` : ""}>${e.to_node.$component_ref}`,
     );
+    const closings = [
+      "brand_voice_missing",
+      "brand_voice_more_than_one",
+      "brand_voice_not_one",
+      "brand_voice_unreadable",
+      "brand_voice_too_long",
+      "brand_voice_empty",
+    ];
     assert.deepEqual(edges.sort(), [
-      `${short}__${work}>${short}__end`,
-      `${short}__read_brand_voice>${short}__${work}`,
-      `${short}__start>${short}__read_brand_voice`,
+      `${p("start")}>${p("brand_voice_wrap")}`,
+      `${p("brand_voice_wrap")}>${p("brand_voice_check")}`,
+      `${p("brand_voice_check")}>${p("brand_voice_branch")}`,
+      `${p("brand_voice_branch")}.pick>${p("read_brand_voice")}`,
+      `${p("brand_voice_branch")}.none>${p("brand_voice_text_wrap")}`,
+      `${p("brand_voice_branch")}.more-than-one>${p("brand_voice_more_than_one")}`,
+      `${p("brand_voice_branch")}.not-a-brand-voice>${p("brand_voice_not_one")}`,
+      `${p("brand_voice_branch")}.default>${p("brand_voice_missing")}`,
+      `${p("read_brand_voice")}>${p("brand_voice_text_wrap")}`,
+      `${p("brand_voice_text_wrap")}>${p("brand_voice_text")}`,
+      `${p("brand_voice_text")}>${p("brand_voice_text_branch")}`,
+      `${p("brand_voice_text_branch")}.text>${p(work)}`,
+      `${p("brand_voice_text_branch")}.not-a-brand-voice>${p("brand_voice_not_one")}`,
+      `${p("brand_voice_text_branch")}.too-long>${p("brand_voice_too_long")}`,
+      `${p("brand_voice_text_branch")}.empty>${p("brand_voice_empty")}`,
+      `${p("brand_voice_text_branch")}.default>${p("brand_voice_unreadable")}`,
+      ...closings.map((id) => `${p(id)}>${p("end")}`),
+      `${p(work)}>${p("end")}`,
     ].sort());
     const nodes = def.nodes.map((n) => n.$component_ref).sort();
     assert.deepEqual(nodes, [
-      `${short}__end`,
-      `${short}__read_brand_voice`,
-      `${short}__start`,
-      `${short}__${work}`,
-    ].sort());
+      "start",
+      "brand_voice_wrap",
+      "brand_voice_check",
+      "brand_voice_branch",
+      "read_brand_voice",
+      "brand_voice_text_wrap",
+      "brand_voice_text",
+      "brand_voice_text_branch",
+      ...closings,
+      work,
+      "end",
+    ].map(p).sort());
     const listed = Object.keys(def.$referenced_components).sort();
     assert.deepEqual(listed, nodes, `${subflow} still lists components no node runs`);
   }

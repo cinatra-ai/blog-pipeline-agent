@@ -22,6 +22,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const oas = JSON.parse(readFileSync(join(root, "cinatra", "oas.json"), "utf8"));
 const parts = oas.$referenced_components;
 
+// A road that ends at one of the brand voice's closing sentences (cinatra#5107:
+// a pick that cannot be used ends the run before anything else runs) is no road
+// of the run's work; test/brand-voice-steps.test.mjs holds those roads.
+const BRAND_VOICE_ENDING = "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used";
+const endsAtBrandVoice = (road) => road.some((id) => parts[id]?.metadata?.cinatra?.purpose === BRAND_VOICE_ENDING);
+
 const LINKEDIN_EXTENSION = "@cinatra-ai/linkedin-artifacts";
 const LINKEDIN_TYPE = "@cinatra-ai/linkedin:post-draft";
 const WRITER = "linkedin_flow";
@@ -96,6 +102,7 @@ test("the LinkedIn post is written after the writer and before its review, on ev
     for (const to of next.get(id) ?? []) walk(to, here);
   };
   walk(oas.start_node.$component_ref, []);
+  roads.splice(0, roads.length, ...roads.filter((road) => !endsAtBrandVoice(road)));
   assert.ok(roads.length > 0, "at least one road reaches the end");
   const order = [WRITER, write, projection, GATE];
   for (const road of roads) {

@@ -134,7 +134,43 @@
       "$component_ref": "start"
     },
     {
+      "$component_ref": "brand_voice_wrap"
+    },
+    {
+      "$component_ref": "brand_voice_check"
+    },
+    {
+      "$component_ref": "brand_voice_branch"
+    },
+    {
       "$component_ref": "read_brand_voice"
+    },
+    {
+      "$component_ref": "brand_voice_text_wrap"
+    },
+    {
+      "$component_ref": "brand_voice_text"
+    },
+    {
+      "$component_ref": "brand_voice_text_branch"
+    },
+    {
+      "$component_ref": "brand_voice_missing"
+    },
+    {
+      "$component_ref": "brand_voice_more_than_one"
+    },
+    {
+      "$component_ref": "brand_voice_not_one"
+    },
+    {
+      "$component_ref": "brand_voice_unreadable"
+    },
+    {
+      "$component_ref": "brand_voice_too_long"
+    },
+    {
+      "$component_ref": "brand_voice_empty"
     },
     {
       "$component_ref": "prepare_ideas"
@@ -188,30 +224,232 @@
   "control_flow_connections": [
     {
       "component_type": "ControlFlowEdge",
-      "id": "start->read_brand_voice",
-      "name": "start->read_brand_voice",
-      "description": "",
-      "metadata": {},
+      "name": "start->brand_voice_wrap",
       "from_node": {
         "$component_ref": "start"
       },
-      "from_branch": null,
+      "to_node": {
+        "$component_ref": "brand_voice_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_wrap->brand_voice_check",
+      "from_node": {
+        "$component_ref": "brand_voice_wrap"
+      },
+      "to_node": {
+        "$component_ref": "brand_voice_check"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_check->brand_voice_branch",
+      "from_node": {
+        "$component_ref": "brand_voice_check"
+      },
+      "to_node": {
+        "$component_ref": "brand_voice_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_branch.pick->read_brand_voice",
+      "from_node": {
+        "$component_ref": "brand_voice_branch"
+      },
+      "from_branch": "pick",
       "to_node": {
         "$component_ref": "read_brand_voice"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "read_brand_voice->prepare_ideas",
-      "name": "read_brand_voice->prepare_ideas",
-      "description": "",
-      "metadata": {},
+      "name": "brand_voice_branch.none->brand_voice_text_wrap",
+      "from_node": {
+        "$component_ref": "brand_voice_branch"
+      },
+      "from_branch": "none",
+      "to_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_branch.more-than-one->brand_voice_more_than_one",
+      "from_node": {
+        "$component_ref": "brand_voice_branch"
+      },
+      "from_branch": "more-than-one",
+      "to_node": {
+        "$component_ref": "brand_voice_more_than_one"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_branch.not-a-brand-voice->brand_voice_not_one",
+      "from_node": {
+        "$component_ref": "brand_voice_branch"
+      },
+      "from_branch": "not-a-brand-voice",
+      "to_node": {
+        "$component_ref": "brand_voice_not_one"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_branch.default->brand_voice_missing",
+      "from_node": {
+        "$component_ref": "brand_voice_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "brand_voice_missing"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_brand_voice->brand_voice_text_wrap",
       "from_node": {
         "$component_ref": "read_brand_voice"
       },
-      "from_branch": null,
+      "to_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text_wrap->brand_voice_text",
+      "from_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      },
+      "to_node": {
+        "$component_ref": "brand_voice_text"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text->brand_voice_text_branch",
+      "from_node": {
+        "$component_ref": "brand_voice_text"
+      },
+      "to_node": {
+        "$component_ref": "brand_voice_text_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text_branch.text->prepare_ideas",
+      "from_node": {
+        "$component_ref": "brand_voice_text_branch"
+      },
+      "from_branch": "text",
       "to_node": {
         "$component_ref": "prepare_ideas"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text_branch.not-a-brand-voice->brand_voice_not_one",
+      "from_node": {
+        "$component_ref": "brand_voice_text_branch"
+      },
+      "from_branch": "not-a-brand-voice",
+      "to_node": {
+        "$component_ref": "brand_voice_not_one"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text_branch.too-long->brand_voice_too_long",
+      "from_node": {
+        "$component_ref": "brand_voice_text_branch"
+      },
+      "from_branch": "too-long",
+      "to_node": {
+        "$component_ref": "brand_voice_too_long"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text_branch.empty->brand_voice_empty",
+      "from_node": {
+        "$component_ref": "brand_voice_text_branch"
+      },
+      "from_branch": "empty",
+      "to_node": {
+        "$component_ref": "brand_voice_empty"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_text_branch.default->brand_voice_unreadable",
+      "from_node": {
+        "$component_ref": "brand_voice_text_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "brand_voice_unreadable"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_missing->end",
+      "from_node": {
+        "$component_ref": "brand_voice_missing"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_more_than_one->end",
+      "from_node": {
+        "$component_ref": "brand_voice_more_than_one"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_not_one->end",
+      "from_node": {
+        "$component_ref": "brand_voice_not_one"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_unreadable->end",
+      "from_node": {
+        "$component_ref": "brand_voice_unreadable"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_too_long->end",
+      "from_node": {
+        "$component_ref": "brand_voice_too_long"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "brand_voice_empty->end",
+      "from_node": {
+        "$component_ref": "brand_voice_empty"
+      },
+      "to_node": {
+        "$component_ref": "end"
       }
     },
     {
@@ -440,6 +678,126 @@
         "$component_ref": "read_brand_voice"
       },
       "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "output:brand_voice_wrap->brand_voice_check.text",
+      "source_node": {
+        "$component_ref": "brand_voice_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "brand_voice_check"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "verdict:brand_voice_check->brand_voice_branch",
+      "source_node": {
+        "$component_ref": "brand_voice_check"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "brand_voice_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "artifactId:brand_voice_check->read_brand_voice",
+      "source_node": {
+        "$component_ref": "brand_voice_check"
+      },
+      "source_output": "artifactId",
+      "destination_node": {
+        "$component_ref": "read_brand_voice"
+      },
+      "destination_input": "artifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "representationRevisionId:brand_voice_check->read_brand_voice",
+      "source_node": {
+        "$component_ref": "brand_voice_check"
+      },
+      "source_output": "representationRevisionId",
+      "destination_node": {
+        "$component_ref": "read_brand_voice"
+      },
+      "destination_input": "representationRevisionId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "verdict:brand_voice_check->brand_voice_text_wrap.pick",
+      "source_node": {
+        "$component_ref": "brand_voice_check"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      },
+      "destination_input": "pick"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "objectType:read_brand_voice->brand_voice_text_wrap",
+      "source_node": {
+        "$component_ref": "read_brand_voice"
+      },
+      "source_output": "objectType",
+      "destination_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      },
+      "destination_input": "objectType"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "text:read_brand_voice->brand_voice_text_wrap",
+      "source_node": {
+        "$component_ref": "read_brand_voice"
+      },
+      "source_output": "text",
+      "destination_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "truncated:read_brand_voice->brand_voice_text_wrap",
+      "source_node": {
+        "$component_ref": "read_brand_voice"
+      },
+      "source_output": "truncated",
+      "destination_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      },
+      "destination_input": "truncated"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "output:brand_voice_text_wrap->brand_voice_text.text",
+      "source_node": {
+        "$component_ref": "brand_voice_text_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "brand_voice_text"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "name": "verdict:brand_voice_text->brand_voice_text_branch",
+      "source_node": {
+        "$component_ref": "brand_voice_text"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "brand_voice_text_branch"
+      },
+      "destination_input": "verdict"
     },
     {
       "component_type": "DataFlowEdge",
@@ -1356,21 +1714,16 @@
         }
       ]
     },
-    "read_brand_voice": {
-      "component_type": "ApiNode",
-      "id": "read_brand_voice",
-      "name": "Read the picked brand voice as text",
-      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
-      "http_method": "POST",
-      "data": {
-        "tool": "extension_tool",
-        "input": {
-          "name": "brand_voice_text",
-          "input": {
-            "bindings": "{# pyagentspec-input-hint (do not remove): {{ brandVoiceContextSlotBindings }} #}{{ brandVoiceContextSlotBindings | tojson }}"
-          }
-        },
-        "agent_run_id": "{{ cinatra_run_id }}"
+    "brand_voice_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "brand_voice_wrap",
+      "name": "Hand the brand-voice pick to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the binding of the run's brand-voice slot (brandVoiceContextSlotBindings, the input the host feeds the pick to) to brand_voice_check as ONE JSON object: the binding as the JSON value it arrives as (the JSON text of the list, or the list itself), so the check parses it itself and nothing repairs it. Every backtick is written as \\u0060, so the text holds no code fence and the check's extractor reads it whole. It reads nothing and calls nothing."
+        }
       },
       "inputs": [
         {
@@ -1381,6 +1734,127 @@
               "type": "object"
             }
           }
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"bindings\": {{ brandVoiceContextSlotBindings | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "brand_voice_check": {
+      "component_type": "PluginExtractNode",
+      "id": "brand_voice_check",
+      "name": "Check the brand-voice pick",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Checks the pick before anything is read, in this order, and answers one verdict: no-binding when the binding is blank text, not JSON text or not a list; no-binding unless the list holds exactly one object whose slotId is \"brandVoice\" and whose refs is a list; none when refs is empty (no brand voice was picked: the run goes on with the empty text); more-than-one when refs holds more than one ref; no-binding unless the ref is an object whose artifactId is a string that is not blank and whose representationRevisionId, when present, is a string that is not blank (white space as JavaScript's trim reads it); not-a-brand-voice unless the ref's extension is @cinatra-ai/brand-voice-artifact; else pick. Only for pick does it answer the ref's artifactId and its representationRevisionId (\"\" when the ref names none, so the read takes the latest revision). A program error or a value that is not there leaves the output at its default, so the verdict is \"\" and the run takes the refusal branch."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "artifactId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "representationRevisionId",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; verdict",
+        "artifactId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; if verdict == \"pick\" then bindings[0].refs[0].artifactId else \"\" end",
+        "representationRevisionId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; if verdict == \"pick\" and (bindings[0].refs[0] | has(\"representationRevisionId\")) then bindings[0].refs[0].representationRevisionId else \"\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "brand_voice_branch": {
+      "component_type": "BranchingNode",
+      "id": "brand_voice_branch",
+      "name": "Go on only with one brand voice, or with none",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "pick goes on to the read of the picked brand voice; none goes on with the empty text and no read; every other verdict ends the run with one sentence a person can read, before anything is read or written."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "more-than-one",
+        "none",
+        "not-a-brand-voice",
+        "pick"
+      ],
+      "mapping": {
+        "pick": "pick",
+        "none": "none",
+        "more-than-one": "more-than-one",
+        "not-a-brand-voice": "not-a-brand-voice"
+      }
+    },
+    "read_brand_voice": {
+      "component_type": "ApiNode",
+      "id": "read_brand_voice",
+      "name": "Read the picked brand voice as text",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "artifact_content_read",
+        "input": {
+          "artifactId": "{{ artifactId }}",
+          "representationRevisionId": "{{ representationRevisionId }}",
+          "objectType": "@cinatra-ai/brand-voice-artifact:guide"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "artifactId",
+          "type": "string"
+        },
+        {
+          "title": "representationRevisionId",
+          "type": "string"
         },
         {
           "title": "cinatra_run_id",
@@ -1390,8 +1864,16 @@
       ],
       "outputs": [
         {
-          "title": "brandVoiceText",
+          "title": "objectType",
           "type": "string"
+        },
+        {
+          "title": "text",
+          "type": "string"
+        },
+        {
+          "title": "truncated",
+          "type": "boolean"
         }
       ],
       "metadata": {
@@ -1399,7 +1881,202 @@
           "riskClass": "read_only",
           "requiresApproval": false,
           "packageName": "@cinatra-ai/blog-pipeline-agent",
-          "description": "The consumer of the run's one brand-voice pick, right after the list step the host draws for it: it reads the picked brand voice's text through the tool this pack declares, so a brand voice that cannot be read as text (a PDF) stops the run with one sentence before an idea is taken or a draft is written. The writer and the image generator read the same pick themselves."
+          "description": "Reads the words of the ONE picked brand voice through the host's own content read (artifact_content_read), admitted by the run package's declared @cinatra-ai/brand-voice-artifact edge and bound to the brand-voice type (@cinatra-ai/brand-voice-artifact:guide), at the revision the pick names (the latest when it names none). It runs only behind brand_voice_branch's pick branch. The host answers the words, whether the read was cut short and the type of the row it read. A read the host refuses (an artifact this run cannot see, an artifact of another type, a form that is not text such as a PDF, a revision that does not resolve) stops the run with the host's own error, before anything is written."
+        }
+      }
+    },
+    "brand_voice_text_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "brand_voice_text_wrap",
+      "name": "Hand the read to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the pick's verdict (pick) and, after a read, the type the host read (objectType), the words (text) and whether they were cut short (truncated) to brand_voice_text as ONE JSON object. Behind the none branch no read ran, and the three read values are at their defaults. Every backtick is written as \\u0060. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "pick",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "objectType",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "text",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "truncated",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"pick\": {{ pick | tojson | replace('`', '\\\\u0060') }}, \"objectType\": {{ objectType | tojson | replace('`', '\\\\u0060') }}, \"text\": {{ text | tojson | replace('`', '\\\\u0060') }}, \"truncated\": {{ truncated | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "brand_voice_text": {
+      "component_type": "PluginExtractNode",
+      "id": "brand_voice_text",
+      "name": "Check the brand voice's text",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers one verdict and the text, in this order: text with the empty text when the pick was none; \"\" unless the pick was pick; \"\" when the read answered no type; not-a-brand-voice when the type is not @cinatra-ai/brand-voice-artifact:guide; unreadable when the words are not text; too-long when the read was cut short; empty when the words are blank (white space as JavaScript's trim reads it); else text, with the words unchanged as brandVoiceText. A program error or a value that is not there leaves the output at its default, so the verdict is \"\" and the run takes the refusal branch."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "brandVoiceText",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def verdict: if .pick == \"none\" then \"text\" elif .pick != \"pick\" then \"\" elif (.objectType | type) != \"string\" then \"\" elif .objectType != \"@cinatra-ai/brand-voice-artifact:guide\" then \"not-a-brand-voice\" elif (.text | type) != \"string\" then \"unreadable\" elif .truncated == true then \"too-long\" elif (.text | jstrim) == \"\" then \"empty\" else \"text\" end; verdict",
+        "brandVoiceText": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def verdict: if .pick == \"none\" then \"text\" elif .pick != \"pick\" then \"\" elif (.objectType | type) != \"string\" then \"\" elif .objectType != \"@cinatra-ai/brand-voice-artifact:guide\" then \"not-a-brand-voice\" elif (.text | type) != \"string\" then \"unreadable\" elif .truncated == true then \"too-long\" elif (.text | jstrim) == \"\" then \"empty\" else \"text\" end; if verdict == \"text\" and .pick == \"pick\" then .text else \"\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "brand_voice_text_branch": {
+      "component_type": "BranchingNode",
+      "id": "brand_voice_text_branch",
+      "name": "Go on only with a brand voice that has text",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "text goes on to prepare_ideas (the stored ideas) with brandVoiceText; every other verdict ends the run with one sentence a person can read, before anything is written."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "empty",
+        "not-a-brand-voice",
+        "text",
+        "too-long"
+      ],
+      "mapping": {
+        "text": "text",
+        "not-a-brand-voice": "not-a-brand-voice",
+        "too-long": "too-long",
+        "empty": "empty"
+      }
+    },
+    "brand_voice_missing": {
+      "component_type": "OutputMessageNode",
+      "id": "brand_voice_missing",
+      "name": "The brand voice cannot be used",
+      "inputs": [],
+      "message": "The brand voice for this run did not reach this step; start the run again.",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+        }
+      }
+    },
+    "brand_voice_more_than_one": {
+      "component_type": "OutputMessageNode",
+      "id": "brand_voice_more_than_one",
+      "name": "The brand voice cannot be used",
+      "inputs": [],
+      "message": "More than one brand voice was picked; pick exactly one brand voice.",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+        }
+      }
+    },
+    "brand_voice_not_one": {
+      "component_type": "OutputMessageNode",
+      "id": "brand_voice_not_one",
+      "name": "The brand voice cannot be used",
+      "inputs": [],
+      "message": "The chosen item is not a brand voice; pick a brand voice.",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+        }
+      }
+    },
+    "brand_voice_unreadable": {
+      "component_type": "OutputMessageNode",
+      "id": "brand_voice_unreadable",
+      "name": "The brand voice cannot be used",
+      "inputs": [],
+      "message": "The chosen brand voice cannot be read; pick another brand voice.",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+        }
+      }
+    },
+    "brand_voice_too_long": {
+      "component_type": "OutputMessageNode",
+      "id": "brand_voice_too_long",
+      "name": "The brand voice cannot be used",
+      "inputs": [],
+      "message": "This brand voice is too long to read; pick a shorter brand voice.",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+        }
+      }
+    },
+    "brand_voice_empty": {
+      "component_type": "OutputMessageNode",
+      "id": "brand_voice_empty",
+      "name": "The brand voice cannot be used",
+      "inputs": [],
+      "message": "This brand voice has no text; pick another brand voice.",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
         }
       }
     },
@@ -1777,7 +2454,43 @@
           "$component_ref": "blog-draft-writer-agent__start"
         },
         {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_wrap"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+        },
+        {
           "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_text"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_missing"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_more_than_one"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_not_one"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_unreadable"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_too_long"
+        },
+        {
+          "$component_ref": "blog-draft-writer-agent__brand_voice_empty"
         },
         {
           "$component_ref": "blog-draft-writer-agent__write"
@@ -1789,12 +2502,232 @@
       "control_flow_connections": [
         {
           "component_type": "ControlFlowEdge",
-          "name": "blog-draft-writer-agent__start_to_read_brand_voice",
+          "name": "blog-draft-writer-agent__start_to_brand_voice_wrap",
           "from_node": {
             "$component_ref": "blog-draft-writer-agent__start"
           },
           "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_wrap_to_brand_voice_check",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_wrap"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_check_to_brand_voice_branch",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_branch_pick_to_read_brand_voice",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          },
+          "from_branch": "pick",
+          "to_node": {
             "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_branch_none_to_brand_voice_text_wrap",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          },
+          "from_branch": "none",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_branch_more-than-one_to_brand_voice_more_than_one",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          },
+          "from_branch": "more-than-one",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_more_than_one"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_branch_not-a-brand-voice_to_brand_voice_not_one",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          },
+          "from_branch": "not-a-brand-voice",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_not_one"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_branch_default_to_brand_voice_missing",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_missing"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__read_brand_voice_to_brand_voice_text_wrap",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_wrap_to_brand_voice_text",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_to_brand_voice_text_branch",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_branch_text_to_write",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          },
+          "from_branch": "text",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__write"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_branch_not-a-brand-voice_to_brand_voice_not_one",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          },
+          "from_branch": "not-a-brand-voice",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_not_one"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_branch_too-long_to_brand_voice_too_long",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          },
+          "from_branch": "too-long",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_too_long"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_branch_empty_to_brand_voice_empty",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          },
+          "from_branch": "empty",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_empty"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_branch_default_to_brand_voice_unreadable",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_unreadable"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_missing_to_end",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_missing"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_more_than_one_to_end",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_more_than_one"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_not_one_to_end",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_not_one"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_unreadable_to_end",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_unreadable"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_too_long_to_end",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_too_long"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_empty_to_end",
+          "from_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_empty"
+          },
+          "to_node": {
+            "$component_ref": "blog-draft-writer-agent__end"
           }
         },
         {
@@ -1805,16 +2738,6 @@
           },
           "to_node": {
             "$component_ref": "blog-draft-writer-agent__end"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "blog-draft-writer-agent__read_brand_voice_to_write",
-          "from_node": {
-            "$component_ref": "blog-draft-writer-agent__read_brand_voice"
-          },
-          "to_node": {
-            "$component_ref": "blog-draft-writer-agent__write"
           }
         }
       ],
@@ -2001,9 +2924,129 @@
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "blog-draft-writer-agent__read_brand_voice_brandVoiceText_to_write_brandVoiceText",
+          "name": "blog-draft-writer-agent__brand_voice_wrap_output_to_brand_voice_check_text",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_check_verdict_to_brand_voice_branch_verdict",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_check_artifactId_to_read_brand_voice_artifactId",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          },
+          "source_output": "artifactId",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          },
+          "destination_input": "artifactId"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_check_representationRevisionId_to_read_brand_voice_representationRevisionId",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          },
+          "source_output": "representationRevisionId",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          },
+          "destination_input": "representationRevisionId"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_check_verdict_to_brand_voice_text_wrap_pick",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_check"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "pick"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__read_brand_voice_objectType_to_brand_voice_text_wrap_objectType",
           "source_node": {
             "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          },
+          "source_output": "objectType",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "objectType"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__read_brand_voice_text_to_brand_voice_text_wrap_text",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          },
+          "source_output": "text",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__read_brand_voice_truncated_to_brand_voice_text_wrap_truncated",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__read_brand_voice"
+          },
+          "source_output": "truncated",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "truncated"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_wrap_output_to_brand_voice_text_text",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_verdict_to_brand_voice_text_branch_verdict",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-draft-writer-agent__brand_voice_text_brandVoiceText_to_write_brandVoiceText",
+          "source_node": {
+            "$component_ref": "blog-draft-writer-agent__brand_voice_text"
           },
           "source_output": "brandVoiceText",
           "destination_node": {
@@ -2139,6 +3182,119 @@
             }
           ]
         },
+        "blog-draft-writer-agent__brand_voice_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "blog-draft-writer-agent__brand_voice_wrap",
+          "name": "Hand the brand-voice pick to its check",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the binding of the run's brand-voice slot (brandVoiceContextSlotBindings, the input the host feeds the pick to) to brand_voice_check as ONE JSON object: the binding as the JSON value it arrives as (the JSON text of the list, or the list itself), so the check parses it itself and nothing repairs it. Every backtick is written as \\u0060, so the text holds no code fence and the check's extractor reads it whole. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "brandVoiceContextSlotBindings",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"bindings\": {{ brandVoiceContextSlotBindings | tojson | replace('`', '\\\\u0060') }}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-draft-writer-agent__brand_voice_check": {
+          "component_type": "PluginExtractNode",
+          "id": "blog-draft-writer-agent__brand_voice_check",
+          "name": "Check the brand-voice pick",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Checks the pick before anything is read, in this order, and answers one verdict: no-binding when the binding is blank text, not JSON text or not a list; no-binding unless the list holds exactly one object whose slotId is \"brandVoice\" and whose refs is a list; none when refs is empty (no brand voice was picked: the run goes on with the empty text); more-than-one when refs holds more than one ref; no-binding unless the ref is an object whose artifactId is a string that is not blank and whose representationRevisionId, when present, is a string that is not blank (white space as JavaScript's trim reads it); not-a-brand-voice unless the ref's extension is @cinatra-ai/brand-voice-artifact; else pick. Only for pick does it answer the ref's artifactId and its representationRevisionId (\"\" when the ref names none, so the read takes the latest revision). A program error or a value that is not there leaves the output at its default, so the verdict is \"\" and the run takes the refusal branch."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "artifactId",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "representationRevisionId",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; verdict",
+            "artifactId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; if verdict == \"pick\" then bindings[0].refs[0].artifactId else \"\" end",
+            "representationRevisionId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; if verdict == \"pick\" and (bindings[0].refs[0] | has(\"representationRevisionId\")) then bindings[0].refs[0].representationRevisionId else \"\" end"
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-draft-writer-agent__brand_voice_branch": {
+          "component_type": "BranchingNode",
+          "id": "blog-draft-writer-agent__brand_voice_branch",
+          "name": "Go on only with one brand voice, or with none",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "pick goes on to the read of the picked brand voice; none goes on with the empty text and no read; every other verdict ends the run with one sentence a person can read, before anything is read or written."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "more-than-one",
+            "none",
+            "not-a-brand-voice",
+            "pick"
+          ],
+          "mapping": {
+            "pick": "pick",
+            "none": "none",
+            "more-than-one": "more-than-one",
+            "not-a-brand-voice": "not-a-brand-voice"
+          }
+        },
         "blog-draft-writer-agent__read_brand_voice": {
           "component_type": "ApiNode",
           "id": "blog-draft-writer-agent__read_brand_voice",
@@ -2146,18 +3302,21 @@
           "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
           "http_method": "POST",
           "data": {
-            "tool": "extension_tool",
+            "tool": "artifact_content_read",
             "input": {
-              "name": "brand_voice_text",
-              "input": {
-                "bindings": "{{ brandVoiceContextSlotBindings }}"
-              }
+              "artifactId": "{{ artifactId }}",
+              "representationRevisionId": "{{ representationRevisionId }}",
+              "objectType": "@cinatra-ai/brand-voice-artifact:guide"
             },
             "agent_run_id": "{{ cinatra_run_id }}"
           },
           "inputs": [
             {
-              "title": "brandVoiceContextSlotBindings",
+              "title": "artifactId",
+              "type": "string"
+            },
+            {
+              "title": "representationRevisionId",
               "type": "string"
             },
             {
@@ -2168,8 +3327,16 @@
           ],
           "outputs": [
             {
-              "title": "brandVoiceText",
+              "title": "objectType",
               "type": "string"
+            },
+            {
+              "title": "text",
+              "type": "string"
+            },
+            {
+              "title": "truncated",
+              "type": "boolean"
             }
           ],
           "metadata": {
@@ -2177,7 +3344,202 @@
               "riskClass": "read_only",
               "requiresApproval": false,
               "packageName": "@cinatra-ai/blog-draft-writer-agent",
-              "description": "Reads the text of the ONE stored brand-voice artifact picked for this run through the tool this pack declares, so the next step writes in it. A pick of nothing gives the empty text; a brand voice that cannot be read as text (a PDF) stops the run with one sentence."
+              "description": "Reads the words of the ONE picked brand voice through the host's own content read (artifact_content_read), admitted by the run package's declared @cinatra-ai/brand-voice-artifact edge and bound to the brand-voice type (@cinatra-ai/brand-voice-artifact:guide), at the revision the pick names (the latest when it names none). It runs only behind brand_voice_branch's pick branch. The host answers the words, whether the read was cut short and the type of the row it read. A read the host refuses (an artifact this run cannot see, an artifact of another type, a form that is not text such as a PDF, a revision that does not resolve) stops the run with the host's own error, before anything is written."
+            }
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_text_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "blog-draft-writer-agent__brand_voice_text_wrap",
+          "name": "Hand the read to its check",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the pick's verdict (pick) and, after a read, the type the host read (objectType), the words (text) and whether they were cut short (truncated) to brand_voice_text as ONE JSON object. Behind the none branch no read ran, and the three read values are at their defaults. Every backtick is written as \\u0060. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "pick",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "objectType",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "text",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "truncated",
+              "type": "boolean",
+              "default": false
+            }
+          ],
+          "outputs": [
+            {
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"pick\": {{ pick | tojson | replace('`', '\\\\u0060') }}, \"objectType\": {{ objectType | tojson | replace('`', '\\\\u0060') }}, \"text\": {{ text | tojson | replace('`', '\\\\u0060') }}, \"truncated\": {{ truncated | tojson | replace('`', '\\\\u0060') }}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-draft-writer-agent__brand_voice_text": {
+          "component_type": "PluginExtractNode",
+          "id": "blog-draft-writer-agent__brand_voice_text",
+          "name": "Check the brand voice's text",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Answers one verdict and the text, in this order: text with the empty text when the pick was none; \"\" unless the pick was pick; \"\" when the read answered no type; not-a-brand-voice when the type is not @cinatra-ai/brand-voice-artifact:guide; unreadable when the words are not text; too-long when the read was cut short; empty when the words are blank (white space as JavaScript's trim reads it); else text, with the words unchanged as brandVoiceText. A program error or a value that is not there leaves the output at its default, so the verdict is \"\" and the run takes the refusal branch."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "brandVoiceText",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def verdict: if .pick == \"none\" then \"text\" elif .pick != \"pick\" then \"\" elif (.objectType | type) != \"string\" then \"\" elif .objectType != \"@cinatra-ai/brand-voice-artifact:guide\" then \"not-a-brand-voice\" elif (.text | type) != \"string\" then \"unreadable\" elif .truncated == true then \"too-long\" elif (.text | jstrim) == \"\" then \"empty\" else \"text\" end; verdict",
+            "brandVoiceText": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def verdict: if .pick == \"none\" then \"text\" elif .pick != \"pick\" then \"\" elif (.objectType | type) != \"string\" then \"\" elif .objectType != \"@cinatra-ai/brand-voice-artifact:guide\" then \"not-a-brand-voice\" elif (.text | type) != \"string\" then \"unreadable\" elif .truncated == true then \"too-long\" elif (.text | jstrim) == \"\" then \"empty\" else \"text\" end; if verdict == \"text\" and .pick == \"pick\" then .text else \"\" end"
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-draft-writer-agent__brand_voice_text_branch": {
+          "component_type": "BranchingNode",
+          "id": "blog-draft-writer-agent__brand_voice_text_branch",
+          "name": "Go on only with a brand voice that has text",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "text goes on to write with brandVoiceText; every other verdict ends the run with one sentence a person can read, before anything is written."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "empty",
+            "not-a-brand-voice",
+            "text",
+            "too-long"
+          ],
+          "mapping": {
+            "text": "text",
+            "not-a-brand-voice": "not-a-brand-voice",
+            "too-long": "too-long",
+            "empty": "empty"
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_missing": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-draft-writer-agent__brand_voice_missing",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "The brand voice for this run did not reach this step; start the run again.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_more_than_one": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-draft-writer-agent__brand_voice_more_than_one",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "More than one brand voice was picked; pick exactly one brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_not_one": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-draft-writer-agent__brand_voice_not_one",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "The chosen item is not a brand voice; pick a brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_unreadable": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-draft-writer-agent__brand_voice_unreadable",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "The chosen brand voice cannot be read; pick another brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_too_long": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-draft-writer-agent__brand_voice_too_long",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "This brand voice is too long to read; pick a shorter brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-draft-writer-agent__brand_voice_empty": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-draft-writer-agent__brand_voice_empty",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "This brand voice has no text; pick another brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
             }
           }
         },
@@ -2555,7 +3917,43 @@
           "$component_ref": "blog-image-generator-agent__start"
         },
         {
+          "$component_ref": "blog-image-generator-agent__brand_voice_wrap"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_check"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+        },
+        {
           "$component_ref": "blog-image-generator-agent__read_brand_voice"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_text"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_missing"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_more_than_one"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_not_one"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_unreadable"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_too_long"
+        },
+        {
+          "$component_ref": "blog-image-generator-agent__brand_voice_empty"
         },
         {
           "$component_ref": "blog-image-generator-agent__generate"
@@ -2567,12 +3965,232 @@
       "control_flow_connections": [
         {
           "component_type": "ControlFlowEdge",
-          "name": "blog-image-generator-agent__start_to_read_brand_voice",
+          "name": "blog-image-generator-agent__start_to_brand_voice_wrap",
           "from_node": {
             "$component_ref": "blog-image-generator-agent__start"
           },
           "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_wrap_to_brand_voice_check",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_wrap"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_check_to_brand_voice_branch",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_branch_pick_to_read_brand_voice",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          },
+          "from_branch": "pick",
+          "to_node": {
             "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_branch_none_to_brand_voice_text_wrap",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          },
+          "from_branch": "none",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_branch_more-than-one_to_brand_voice_more_than_one",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          },
+          "from_branch": "more-than-one",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_more_than_one"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_branch_not-a-brand-voice_to_brand_voice_not_one",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          },
+          "from_branch": "not-a-brand-voice",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_not_one"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_branch_default_to_brand_voice_missing",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_missing"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__read_brand_voice_to_brand_voice_text_wrap",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_wrap_to_brand_voice_text",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_to_brand_voice_text_branch",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_branch_text_to_generate",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          },
+          "from_branch": "text",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__generate"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_branch_not-a-brand-voice_to_brand_voice_not_one",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          },
+          "from_branch": "not-a-brand-voice",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_not_one"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_branch_too-long_to_brand_voice_too_long",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          },
+          "from_branch": "too-long",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_too_long"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_branch_empty_to_brand_voice_empty",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          },
+          "from_branch": "empty",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_empty"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_branch_default_to_brand_voice_unreadable",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          },
+          "from_branch": "default",
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_unreadable"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_missing_to_end",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_missing"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_more_than_one_to_end",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_more_than_one"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_not_one_to_end",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_not_one"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_unreadable_to_end",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_unreadable"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_too_long_to_end",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_too_long"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__end"
+          }
+        },
+        {
+          "component_type": "ControlFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_empty_to_end",
+          "from_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_empty"
+          },
+          "to_node": {
+            "$component_ref": "blog-image-generator-agent__end"
           }
         },
         {
@@ -2583,16 +4201,6 @@
           },
           "to_node": {
             "$component_ref": "blog-image-generator-agent__end"
-          }
-        },
-        {
-          "component_type": "ControlFlowEdge",
-          "name": "blog-image-generator-agent__read_brand_voice_to_generate",
-          "from_node": {
-            "$component_ref": "blog-image-generator-agent__read_brand_voice"
-          },
-          "to_node": {
-            "$component_ref": "blog-image-generator-agent__generate"
           }
         }
       ],
@@ -2695,9 +4303,129 @@
         },
         {
           "component_type": "DataFlowEdge",
-          "name": "blog-image-generator-agent__read_brand_voice_brandVoiceText_to_generate_brandVoiceText",
+          "name": "blog-image-generator-agent__brand_voice_wrap_output_to_brand_voice_check_text",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_check_verdict_to_brand_voice_branch_verdict",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_check_artifactId_to_read_brand_voice_artifactId",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          },
+          "source_output": "artifactId",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          },
+          "destination_input": "artifactId"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_check_representationRevisionId_to_read_brand_voice_representationRevisionId",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          },
+          "source_output": "representationRevisionId",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          },
+          "destination_input": "representationRevisionId"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_check_verdict_to_brand_voice_text_wrap_pick",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_check"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "pick"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__read_brand_voice_objectType_to_brand_voice_text_wrap_objectType",
           "source_node": {
             "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          },
+          "source_output": "objectType",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "objectType"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__read_brand_voice_text_to_brand_voice_text_wrap_text",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          },
+          "source_output": "text",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__read_brand_voice_truncated_to_brand_voice_text_wrap_truncated",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__read_brand_voice"
+          },
+          "source_output": "truncated",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          },
+          "destination_input": "truncated"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_wrap_output_to_brand_voice_text_text",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_wrap"
+          },
+          "source_output": "output",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text"
+          },
+          "destination_input": "text"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_verdict_to_brand_voice_text_branch_verdict",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text"
+          },
+          "source_output": "verdict",
+          "destination_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text_branch"
+          },
+          "destination_input": "verdict"
+        },
+        {
+          "component_type": "DataFlowEdge",
+          "name": "blog-image-generator-agent__brand_voice_text_brandVoiceText_to_generate_brandVoiceText",
+          "source_node": {
+            "$component_ref": "blog-image-generator-agent__brand_voice_text"
           },
           "source_output": "brandVoiceText",
           "destination_node": {
@@ -2800,6 +4528,119 @@
             }
           ]
         },
+        "blog-image-generator-agent__brand_voice_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "blog-image-generator-agent__brand_voice_wrap",
+          "name": "Hand the brand-voice pick to its check",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the binding of the run's brand-voice slot (brandVoiceContextSlotBindings, the input the host feeds the pick to) to brand_voice_check as ONE JSON object: the binding as the JSON value it arrives as (the JSON text of the list, or the list itself), so the check parses it itself and nothing repairs it. Every backtick is written as \\u0060, so the text holds no code fence and the check's extractor reads it whole. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "brandVoiceContextSlotBindings",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"bindings\": {{ brandVoiceContextSlotBindings | tojson | replace('`', '\\\\u0060') }}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-image-generator-agent__brand_voice_check": {
+          "component_type": "PluginExtractNode",
+          "id": "blog-image-generator-agent__brand_voice_check",
+          "name": "Check the brand-voice pick",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Checks the pick before anything is read, in this order, and answers one verdict: no-binding when the binding is blank text, not JSON text or not a list; no-binding unless the list holds exactly one object whose slotId is \"brandVoice\" and whose refs is a list; none when refs is empty (no brand voice was picked: the run goes on with the empty text); more-than-one when refs holds more than one ref; no-binding unless the ref is an object whose artifactId is a string that is not blank and whose representationRevisionId, when present, is a string that is not blank (white space as JavaScript's trim reads it); not-a-brand-voice unless the ref's extension is @cinatra-ai/brand-voice-artifact; else pick. Only for pick does it answer the ref's artifactId and its representationRevisionId (\"\" when the ref names none, so the read takes the latest revision). A program error or a value that is not there leaves the output at its default, so the verdict is \"\" and the run takes the refusal branch."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "artifactId",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "representationRevisionId",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; verdict",
+            "artifactId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; if verdict == \"pick\" then bindings[0].refs[0].artifactId else \"\" end",
+            "representationRevisionId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def bindings: [.bindings | if type == \"string\" then (if jstrim == \"\" then null else (try fromjson catch null) end) else . end] | .[0]; def verdict: bindings as $b | if ($b | type) != \"array\" or ($b | length) != 1 then \"no-binding\" elif ($b[0] | type) != \"object\" or $b[0].slotId != \"brandVoice\" or ($b[0].refs | type) != \"array\" then \"no-binding\" elif ($b[0].refs | length) == 0 then \"none\" elif ($b[0].refs | length) > 1 then \"more-than-one\" elif ($b[0].refs[0] | type) != \"object\" or ($b[0].refs[0].artifactId | blank) then \"no-binding\" elif ($b[0].refs[0] | has(\"representationRevisionId\")) and ($b[0].refs[0].representationRevisionId | blank) then \"no-binding\" elif $b[0].refs[0].extension != \"@cinatra-ai/brand-voice-artifact\" then \"not-a-brand-voice\" else \"pick\" end; if verdict == \"pick\" and (bindings[0].refs[0] | has(\"representationRevisionId\")) then bindings[0].refs[0].representationRevisionId else \"\" end"
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-image-generator-agent__brand_voice_branch": {
+          "component_type": "BranchingNode",
+          "id": "blog-image-generator-agent__brand_voice_branch",
+          "name": "Go on only with one brand voice, or with none",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "pick goes on to the read of the picked brand voice; none goes on with the empty text and no read; every other verdict ends the run with one sentence a person can read, before anything is read or written."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "more-than-one",
+            "none",
+            "not-a-brand-voice",
+            "pick"
+          ],
+          "mapping": {
+            "pick": "pick",
+            "none": "none",
+            "more-than-one": "more-than-one",
+            "not-a-brand-voice": "not-a-brand-voice"
+          }
+        },
         "blog-image-generator-agent__read_brand_voice": {
           "component_type": "ApiNode",
           "id": "blog-image-generator-agent__read_brand_voice",
@@ -2807,18 +4648,21 @@
           "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
           "http_method": "POST",
           "data": {
-            "tool": "extension_tool",
+            "tool": "artifact_content_read",
             "input": {
-              "name": "brand_voice_text",
-              "input": {
-                "bindings": "{{ brandVoiceContextSlotBindings }}"
-              }
+              "artifactId": "{{ artifactId }}",
+              "representationRevisionId": "{{ representationRevisionId }}",
+              "objectType": "@cinatra-ai/brand-voice-artifact:guide"
             },
             "agent_run_id": "{{ cinatra_run_id }}"
           },
           "inputs": [
             {
-              "title": "brandVoiceContextSlotBindings",
+              "title": "artifactId",
+              "type": "string"
+            },
+            {
+              "title": "representationRevisionId",
               "type": "string"
             },
             {
@@ -2829,8 +4673,16 @@
           ],
           "outputs": [
             {
-              "title": "brandVoiceText",
+              "title": "objectType",
               "type": "string"
+            },
+            {
+              "title": "text",
+              "type": "string"
+            },
+            {
+              "title": "truncated",
+              "type": "boolean"
             }
           ],
           "metadata": {
@@ -2838,7 +4690,202 @@
               "riskClass": "read_only",
               "requiresApproval": false,
               "packageName": "@cinatra-ai/blog-image-generator-agent",
-              "description": "Reads the text of the ONE stored brand-voice artifact picked for this run through the tool this pack declares, so the next step writes in it. A pick of nothing gives the empty text; a brand voice that cannot be read as text (a PDF) stops the run with one sentence."
+              "description": "Reads the words of the ONE picked brand voice through the host's own content read (artifact_content_read), admitted by the run package's declared @cinatra-ai/brand-voice-artifact edge and bound to the brand-voice type (@cinatra-ai/brand-voice-artifact:guide), at the revision the pick names (the latest when it names none). It runs only behind brand_voice_branch's pick branch. The host answers the words, whether the read was cut short and the type of the row it read. A read the host refuses (an artifact this run cannot see, an artifact of another type, a form that is not text such as a PDF, a revision that does not resolve) stops the run with the host's own error, before anything is written."
+            }
+          }
+        },
+        "blog-image-generator-agent__brand_voice_text_wrap": {
+          "component_type": "PluginTemplateNode",
+          "id": "blog-image-generator-agent__brand_voice_text_wrap",
+          "name": "Hand the read to its check",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Hands the pick's verdict (pick) and, after a read, the type the host read (objectType), the words (text) and whether they were cut short (truncated) to brand_voice_text as ONE JSON object. Behind the none branch no read ran, and the three read values are at their defaults. Every backtick is written as \\u0060. It reads nothing and calls nothing."
+            }
+          },
+          "inputs": [
+            {
+              "title": "pick",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "objectType",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "text",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "truncated",
+              "type": "boolean",
+              "default": false
+            }
+          ],
+          "outputs": [
+            {
+              "title": "output",
+              "type": "string"
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "template": "{\"pick\": {{ pick | tojson | replace('`', '\\\\u0060') }}, \"objectType\": {{ objectType | tojson | replace('`', '\\\\u0060') }}, \"text\": {{ text | tojson | replace('`', '\\\\u0060') }}, \"truncated\": {{ truncated | tojson | replace('`', '\\\\u0060') }}}",
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-image-generator-agent__brand_voice_text": {
+          "component_type": "PluginExtractNode",
+          "id": "blog-image-generator-agent__brand_voice_text",
+          "name": "Check the brand voice's text",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "Answers one verdict and the text, in this order: text with the empty text when the pick was none; \"\" unless the pick was pick; \"\" when the read answered no type; not-a-brand-voice when the type is not @cinatra-ai/brand-voice-artifact:guide; unreadable when the words are not text; too-long when the read was cut short; empty when the words are blank (white space as JavaScript's trim reads it); else text, with the words unchanged as brandVoiceText. A program error or a value that is not there leaves the output at its default, so the verdict is \"\" and the run takes the refusal branch."
+            }
+          },
+          "inputs": [
+            {
+              "title": "text",
+              "type": "string"
+            }
+          ],
+          "outputs": [
+            {
+              "title": "verdict",
+              "type": "string",
+              "default": ""
+            },
+            {
+              "title": "brandVoiceText",
+              "type": "string",
+              "default": ""
+            }
+          ],
+          "branches": [
+            "next"
+          ],
+          "input_mapping": {},
+          "output_mapping": {},
+          "output_values": {
+            "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def verdict: if .pick == \"none\" then \"text\" elif .pick != \"pick\" then \"\" elif (.objectType | type) != \"string\" then \"\" elif .objectType != \"@cinatra-ai/brand-voice-artifact:guide\" then \"not-a-brand-voice\" elif (.text | type) != \"string\" then \"unreadable\" elif .truncated == true then \"too-long\" elif (.text | jstrim) == \"\" then \"empty\" else \"text\" end; verdict",
+            "brandVoiceText": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def blank: type != \"string\" or jstrim == \"\"; def verdict: if .pick == \"none\" then \"text\" elif .pick != \"pick\" then \"\" elif (.objectType | type) != \"string\" then \"\" elif .objectType != \"@cinatra-ai/brand-voice-artifact:guide\" then \"not-a-brand-voice\" elif (.text | type) != \"string\" then \"unreadable\" elif .truncated == true then \"too-long\" elif (.text | jstrim) == \"\" then \"empty\" else \"text\" end; if verdict == \"text\" and .pick == \"pick\" then .text else \"\" end"
+          },
+          "llm_config": null,
+          "retry": false,
+          "component_plugin_name": "NodesPlugin",
+          "component_plugin_version": "26.1.0"
+        },
+        "blog-image-generator-agent__brand_voice_text_branch": {
+          "component_type": "BranchingNode",
+          "id": "blog-image-generator-agent__brand_voice_text_branch",
+          "name": "Go on only with a brand voice that has text",
+          "metadata": {
+            "cinatra": {
+              "riskClass": "read_only",
+              "requiresApproval": false,
+              "description": "text goes on to generate with brandVoiceText; every other verdict ends the run with one sentence a person can read, before anything is written."
+            }
+          },
+          "inputs": [
+            {
+              "title": "verdict",
+              "type": "string"
+            }
+          ],
+          "outputs": [],
+          "branches": [
+            "default",
+            "empty",
+            "not-a-brand-voice",
+            "text",
+            "too-long"
+          ],
+          "mapping": {
+            "text": "text",
+            "not-a-brand-voice": "not-a-brand-voice",
+            "too-long": "too-long",
+            "empty": "empty"
+          }
+        },
+        "blog-image-generator-agent__brand_voice_missing": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-image-generator-agent__brand_voice_missing",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "The brand voice for this run did not reach this step; start the run again.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-image-generator-agent__brand_voice_more_than_one": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-image-generator-agent__brand_voice_more_than_one",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "More than one brand voice was picked; pick exactly one brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-image-generator-agent__brand_voice_not_one": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-image-generator-agent__brand_voice_not_one",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "The chosen item is not a brand voice; pick a brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-image-generator-agent__brand_voice_unreadable": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-image-generator-agent__brand_voice_unreadable",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "The chosen brand voice cannot be read; pick another brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-image-generator-agent__brand_voice_too_long": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-image-generator-agent__brand_voice_too_long",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "This brand voice is too long to read; pick a shorter brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
+            }
+          }
+        },
+        "blog-image-generator-agent__brand_voice_empty": {
+          "component_type": "OutputMessageNode",
+          "id": "blog-image-generator-agent__brand_voice_empty",
+          "name": "The brand voice cannot be used",
+          "inputs": [],
+          "message": "This brand voice has no text; pick another brand voice.",
+          "metadata": {
+            "cinatra": {
+              "purpose": "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used"
             }
           }
         },

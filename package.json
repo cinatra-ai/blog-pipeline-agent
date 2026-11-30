@@ -186,10 +186,6 @@
       {
         "name": "stored_ideas",
         "module": "./cinatra/tools/stored-ideas.mjs"
-      },
-      {
-        "name": "brand_voice_text",
-        "module": "./cinatra/tools/brand-voice-text.mjs"
       }
     ],
     "declaredTables": [
