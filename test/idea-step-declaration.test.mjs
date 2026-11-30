@@ -27,7 +27,7 @@ async function emptyOfferReason() {
   const ports = {
     clock: { now: () => new Date("2026-10-30T00:00:00.000Z") },
     artifacts: { list: async () => ({ artifacts: [] }), contentRead: async () => ({ text: "" }) },
-    data: {},
+    data: { select: async () => ({ rows: [], rowCount: 0 }) },
   };
   const offer = await extensionTool({
     input: { op: "prepare", ideaType: "@cinatra-ai/blog-idea-artifact:blog-idea" },
