@@ -173,7 +173,61 @@
       "$component_ref": "brand_voice_empty"
     },
     {
-      "$component_ref": "prepare_ideas"
+      "$component_ref": "release_lapsed_claims"
+    },
+    {
+      "$component_ref": "list_ideas"
+    },
+    {
+      "$component_ref": "walked_ideas_wrap"
+    },
+    {
+      "$component_ref": "walked_ideas"
+    },
+    {
+      "$component_ref": "walked_ideas_branch"
+    },
+    {
+      "$component_ref": "read_taken_claims"
+    },
+    {
+      "$component_ref": "read_old_drafted"
+    },
+    {
+      "$component_ref": "read_old_lapsed"
+    },
+    {
+      "$component_ref": "read_old_reserved"
+    },
+    {
+      "$component_ref": "candidates_wrap"
+    },
+    {
+      "$component_ref": "candidates"
+    },
+    {
+      "$component_ref": "candidates_branch"
+    },
+    {
+      "$component_ref": "read_idea_texts"
+    },
+    {
+      "$component_ref": "first_read_wrap"
+    },
+    {
+      "$component_ref": "first_read"
+    },
+    {
+      "$component_ref": "first_read_branch"
+    },
+    {
+      "$component_ref": "read_idea_texts_again"
+    },
+    {
+      "$component_ref": "offer_wrap"
+    },
+    {
+      "$component_ref": "offer"
     },
     {
       "$component_ref": "emit_ideas_payload"
@@ -182,7 +236,37 @@
       "$component_ref": "idea_selection_gate"
     },
     {
-      "$component_ref": "reserve_idea"
+      "$component_ref": "reserve_pick_wrap"
+    },
+    {
+      "$component_ref": "reserve_pick"
+    },
+    {
+      "$component_ref": "reserve_pick_branch"
+    },
+    {
+      "$component_ref": "reserve_pick_refuse"
+    },
+    {
+      "$component_ref": "reserve_pick_refused"
+    },
+    {
+      "$component_ref": "reserve_write"
+    },
+    {
+      "$component_ref": "reserve_outcome_wrap"
+    },
+    {
+      "$component_ref": "reserve_outcome"
+    },
+    {
+      "$component_ref": "reserve_outcome_branch"
+    },
+    {
+      "$component_ref": "reserve_write_refuse"
+    },
+    {
+      "$component_ref": "reserve_write_refused"
     },
     {
       "$component_ref": "draft_flow"
@@ -197,7 +281,31 @@
       "$component_ref": "file_image"
     },
     {
-      "$component_ref": "complete_relation"
+      "$component_ref": "complete_check_wrap"
+    },
+    {
+      "$component_ref": "complete_check"
+    },
+    {
+      "$component_ref": "complete_check_branch"
+    },
+    {
+      "$component_ref": "complete_write"
+    },
+    {
+      "$component_ref": "complete_retry_read"
+    },
+    {
+      "$component_ref": "complete_result_wrap"
+    },
+    {
+      "$component_ref": "complete_result"
+    },
+    {
+      "$component_ref": "complete_result_branch"
+    },
+    {
+      "$component_ref": "gather_draft_review"
     },
     {
       "$component_ref": "emit_draft_payload"
@@ -339,13 +447,239 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "brand_voice_text_branch.text->prepare_ideas",
+      "name": "brand_voice_text_branch.text->release_lapsed_claims",
       "from_node": {
         "$component_ref": "brand_voice_text_branch"
       },
       "from_branch": "text",
       "to_node": {
-        "$component_ref": "prepare_ideas"
+        "$component_ref": "release_lapsed_claims"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "release_lapsed_claims->list_ideas",
+      "from_node": {
+        "$component_ref": "release_lapsed_claims"
+      },
+      "to_node": {
+        "$component_ref": "list_ideas"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "list_ideas->walked_ideas_wrap",
+      "from_node": {
+        "$component_ref": "list_ideas"
+      },
+      "to_node": {
+        "$component_ref": "walked_ideas_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "walked_ideas_wrap->walked_ideas",
+      "from_node": {
+        "$component_ref": "walked_ideas_wrap"
+      },
+      "to_node": {
+        "$component_ref": "walked_ideas"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "walked_ideas->walked_ideas_branch",
+      "from_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "to_node": {
+        "$component_ref": "walked_ideas_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "walked_ideas_branch.ideas->read_taken_claims",
+      "from_node": {
+        "$component_ref": "walked_ideas_branch"
+      },
+      "from_branch": "ideas",
+      "to_node": {
+        "$component_ref": "read_taken_claims"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "walked_ideas_branch.default->offer_wrap",
+      "from_node": {
+        "$component_ref": "walked_ideas_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "offer_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_taken_claims->read_old_drafted",
+      "from_node": {
+        "$component_ref": "read_taken_claims"
+      },
+      "to_node": {
+        "$component_ref": "read_old_drafted"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_old_drafted->read_old_lapsed",
+      "from_node": {
+        "$component_ref": "read_old_drafted"
+      },
+      "to_node": {
+        "$component_ref": "read_old_lapsed"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_old_lapsed->read_old_reserved",
+      "from_node": {
+        "$component_ref": "read_old_lapsed"
+      },
+      "to_node": {
+        "$component_ref": "read_old_reserved"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_old_reserved->candidates_wrap",
+      "from_node": {
+        "$component_ref": "read_old_reserved"
+      },
+      "to_node": {
+        "$component_ref": "candidates_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "candidates_wrap->candidates",
+      "from_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "to_node": {
+        "$component_ref": "candidates"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "candidates->candidates_branch",
+      "from_node": {
+        "$component_ref": "candidates"
+      },
+      "to_node": {
+        "$component_ref": "candidates_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "candidates_branch.read->read_idea_texts",
+      "from_node": {
+        "$component_ref": "candidates_branch"
+      },
+      "from_branch": "read",
+      "to_node": {
+        "$component_ref": "read_idea_texts"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "candidates_branch.default->offer_wrap",
+      "from_node": {
+        "$component_ref": "candidates_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "offer_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_idea_texts->first_read_wrap",
+      "from_node": {
+        "$component_ref": "read_idea_texts"
+      },
+      "to_node": {
+        "$component_ref": "first_read_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "first_read_wrap->first_read",
+      "from_node": {
+        "$component_ref": "first_read_wrap"
+      },
+      "to_node": {
+        "$component_ref": "first_read"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "first_read->first_read_branch",
+      "from_node": {
+        "$component_ref": "first_read"
+      },
+      "to_node": {
+        "$component_ref": "first_read_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "first_read_branch.again->read_idea_texts_again",
+      "from_node": {
+        "$component_ref": "first_read_branch"
+      },
+      "from_branch": "again",
+      "to_node": {
+        "$component_ref": "read_idea_texts_again"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "first_read_branch.default->offer_wrap",
+      "from_node": {
+        "$component_ref": "first_read_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "offer_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "read_idea_texts_again->offer_wrap",
+      "from_node": {
+        "$component_ref": "read_idea_texts_again"
+      },
+      "to_node": {
+        "$component_ref": "offer_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "offer_wrap->offer",
+      "from_node": {
+        "$component_ref": "offer_wrap"
+      },
+      "to_node": {
+        "$component_ref": "offer"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "offer->emit_ideas_payload",
+      "from_node": {
+        "$component_ref": "offer"
+      },
+      "to_node": {
+        "$component_ref": "emit_ideas_payload"
       }
     },
     {
@@ -454,20 +788,6 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "prepare_ideas->emit_ideas_payload",
-      "name": "prepare_ideas->emit_ideas_payload",
-      "description": "",
-      "metadata": {},
-      "from_node": {
-        "$component_ref": "prepare_ideas"
-      },
-      "from_branch": null,
-      "to_node": {
-        "$component_ref": "emit_ideas_payload"
-      }
-    },
-    {
-      "component_type": "ControlFlowEdge",
       "id": "emit_ideas_payload->idea_selection_gate",
       "name": "emit_ideas_payload->idea_selection_gate",
       "description": "",
@@ -482,30 +802,146 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "idea_selection_gate->reserve_idea",
-      "name": "idea_selection_gate->reserve_idea",
-      "description": "",
-      "metadata": {},
+      "name": "idea_selection_gate->reserve_pick_wrap",
       "from_node": {
         "$component_ref": "idea_selection_gate"
       },
-      "from_branch": null,
       "to_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_pick_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "reserve_idea->draft_flow",
-      "name": "reserve_idea->draft_flow",
-      "description": "",
-      "metadata": {},
+      "name": "reserve_pick_wrap->reserve_pick",
       "from_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_pick_wrap"
       },
-      "from_branch": null,
+      "to_node": {
+        "$component_ref": "reserve_pick"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_pick->reserve_pick_branch",
+      "from_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "to_node": {
+        "$component_ref": "reserve_pick_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_pick_branch.ok->reserve_write",
+      "from_node": {
+        "$component_ref": "reserve_pick_branch"
+      },
+      "from_branch": "ok",
+      "to_node": {
+        "$component_ref": "reserve_write"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_pick_branch.default->reserve_pick_refuse",
+      "from_node": {
+        "$component_ref": "reserve_pick_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "reserve_pick_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_pick_refuse->reserve_pick_refused",
+      "from_node": {
+        "$component_ref": "reserve_pick_refuse"
+      },
+      "to_node": {
+        "$component_ref": "reserve_pick_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_pick_refused->end",
+      "from_node": {
+        "$component_ref": "reserve_pick_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_write->reserve_outcome_wrap",
+      "from_node": {
+        "$component_ref": "reserve_write"
+      },
+      "to_node": {
+        "$component_ref": "reserve_outcome_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_outcome_wrap->reserve_outcome",
+      "from_node": {
+        "$component_ref": "reserve_outcome_wrap"
+      },
+      "to_node": {
+        "$component_ref": "reserve_outcome"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_outcome->reserve_outcome_branch",
+      "from_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "to_node": {
+        "$component_ref": "reserve_outcome_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_outcome_branch.ok->draft_flow",
+      "from_node": {
+        "$component_ref": "reserve_outcome_branch"
+      },
+      "from_branch": "ok",
       "to_node": {
         "$component_ref": "draft_flow"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_outcome_branch.default->reserve_write_refuse",
+      "from_node": {
+        "$component_ref": "reserve_outcome_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "reserve_write_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_write_refuse->reserve_write_refused",
+      "from_node": {
+        "$component_ref": "reserve_write_refuse"
+      },
+      "to_node": {
+        "$component_ref": "reserve_write_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "reserve_write_refused->end",
+      "from_node": {
+        "$component_ref": "reserve_write_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
       }
     },
     {
@@ -552,28 +988,124 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "file_image->complete_relation",
-      "name": "file_image->complete_relation",
-      "description": "",
-      "metadata": {},
+      "name": "file_image->complete_check_wrap",
       "from_node": {
         "$component_ref": "file_image"
       },
-      "from_branch": null,
       "to_node": {
-        "$component_ref": "complete_relation"
+        "$component_ref": "complete_check_wrap"
       }
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "complete_relation->emit_draft_payload",
-      "name": "complete_relation->emit_draft_payload",
-      "description": "",
-      "metadata": {},
+      "name": "complete_check_wrap->complete_check",
       "from_node": {
-        "$component_ref": "complete_relation"
+        "$component_ref": "complete_check_wrap"
       },
-      "from_branch": null,
+      "to_node": {
+        "$component_ref": "complete_check"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_check->complete_check_branch",
+      "from_node": {
+        "$component_ref": "complete_check"
+      },
+      "to_node": {
+        "$component_ref": "complete_check_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_check_branch.write->complete_write",
+      "from_node": {
+        "$component_ref": "complete_check_branch"
+      },
+      "from_branch": "write",
+      "to_node": {
+        "$component_ref": "complete_write"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_check_branch.default->emit_draft_payload",
+      "from_node": {
+        "$component_ref": "complete_check_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "emit_draft_payload"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_write->complete_retry_read",
+      "from_node": {
+        "$component_ref": "complete_write"
+      },
+      "to_node": {
+        "$component_ref": "complete_retry_read"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_retry_read->complete_result_wrap",
+      "from_node": {
+        "$component_ref": "complete_retry_read"
+      },
+      "to_node": {
+        "$component_ref": "complete_result_wrap"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_result_wrap->complete_result",
+      "from_node": {
+        "$component_ref": "complete_result_wrap"
+      },
+      "to_node": {
+        "$component_ref": "complete_result"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_result->complete_result_branch",
+      "from_node": {
+        "$component_ref": "complete_result"
+      },
+      "to_node": {
+        "$component_ref": "complete_result_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_result_branch.ok->gather_draft_review",
+      "from_node": {
+        "$component_ref": "complete_result_branch"
+      },
+      "from_branch": "ok",
+      "to_node": {
+        "$component_ref": "gather_draft_review"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "complete_result_branch.default->emit_draft_payload",
+      "from_node": {
+        "$component_ref": "complete_result_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "emit_draft_payload"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "gather_draft_review->emit_draft_payload",
+      "from_node": {
+        "$component_ref": "gather_draft_review"
+      },
       "to_node": {
         "$component_ref": "emit_draft_payload"
       }
@@ -801,8 +1333,8 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "cinatra_run_id:start->prepare_ideas.cinatra_run_id",
-      "name": "cinatra_run_id:start->prepare_ideas",
+      "id": "cinatra_run_id:start->release_lapsed_claims.cinatra_run_id",
+      "name": "cinatra_run_id:start->release_lapsed_claims",
       "description": "",
       "metadata": {},
       "source_node": {
@@ -810,18 +1342,468 @@
       },
       "source_output": "cinatra_run_id",
       "destination_node": {
-        "$component_ref": "prepare_ideas"
+        "$component_ref": "release_lapsed_claims"
       },
       "destination_input": "cinatra_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "ideas:prepare_ideas->emit_ideas_payload.ideas",
-      "name": "ideas:prepare_ideas->emit_ideas_payload",
+      "id": "cinatra_run_id:start->list_ideas.cinatra_run_id",
+      "name": "cinatra_run_id:start->list_ideas",
       "description": "",
       "metadata": {},
       "source_node": {
-        "$component_ref": "prepare_ideas"
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "list_ideas"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->read_taken_claims.cinatra_run_id",
+      "name": "cinatra_run_id:start->read_taken_claims",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_taken_claims"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->read_old_drafted.cinatra_run_id",
+      "name": "cinatra_run_id:start->read_old_drafted",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_old_drafted"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->read_old_lapsed.cinatra_run_id",
+      "name": "cinatra_run_id:start->read_old_lapsed",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_old_lapsed"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->read_old_reserved.cinatra_run_id",
+      "name": "cinatra_run_id:start->read_old_reserved",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_old_reserved"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->read_idea_texts.cinatra_run_id",
+      "name": "cinatra_run_id:start->read_idea_texts",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_idea_texts"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->read_idea_texts_again.cinatra_run_id",
+      "name": "cinatra_run_id:start->read_idea_texts_again",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "read_idea_texts_again"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifacts:list_ideas->walked_ideas_wrap.artifacts",
+      "name": "artifacts:list_ideas->walked_ideas_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "list_ideas"
+      },
+      "source_output": "artifacts",
+      "destination_node": {
+        "$component_ref": "walked_ideas_wrap"
+      },
+      "destination_input": "artifacts"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "output:walked_ideas_wrap->walked_ideas.text",
+      "name": "output:walked_ideas_wrap->walked_ideas",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "walked_ideas_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:walked_ideas->walked_ideas_branch.verdict",
+      "name": "verdict:walked_ideas->walked_ideas_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "walked_ideas_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "idsJson:walked_ideas->read_taken_claims.idsJson",
+      "name": "idsJson:walked_ideas->read_taken_claims",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "source_output": "idsJson",
+      "destination_node": {
+        "$component_ref": "read_taken_claims"
+      },
+      "destination_input": "idsJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "idsJson:walked_ideas->read_old_drafted.idsJson",
+      "name": "idsJson:walked_ideas->read_old_drafted",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "source_output": "idsJson",
+      "destination_node": {
+        "$component_ref": "read_old_drafted"
+      },
+      "destination_input": "idsJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "idsJson:walked_ideas->read_old_lapsed.idsJson",
+      "name": "idsJson:walked_ideas->read_old_lapsed",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "source_output": "idsJson",
+      "destination_node": {
+        "$component_ref": "read_old_lapsed"
+      },
+      "destination_input": "idsJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "idsJson:walked_ideas->read_old_reserved.idsJson",
+      "name": "idsJson:walked_ideas->read_old_reserved",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "walked_ideas"
+      },
+      "source_output": "idsJson",
+      "destination_node": {
+        "$component_ref": "read_old_reserved"
+      },
+      "destination_input": "idsJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifacts:list_ideas->candidates_wrap.artifacts",
+      "name": "artifacts:list_ideas->candidates_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "list_ideas"
+      },
+      "source_output": "artifacts",
+      "destination_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "destination_input": "artifacts"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "rows:read_taken_claims->candidates_wrap.claims",
+      "name": "rows:read_taken_claims->candidates_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_taken_claims"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "destination_input": "claims"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "rows:read_old_drafted->candidates_wrap.oldDrafted",
+      "name": "rows:read_old_drafted->candidates_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_old_drafted"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "destination_input": "oldDrafted"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "rows:read_old_lapsed->candidates_wrap.oldLapsed",
+      "name": "rows:read_old_lapsed->candidates_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_old_lapsed"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "destination_input": "oldLapsed"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "rows:read_old_reserved->candidates_wrap.oldReserved",
+      "name": "rows:read_old_reserved->candidates_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_old_reserved"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "destination_input": "oldReserved"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "output:candidates_wrap->candidates.text",
+      "name": "output:candidates_wrap->candidates",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "candidates_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "candidates"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:candidates->candidates_branch.verdict",
+      "name": "verdict:candidates->candidates_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "candidates"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "candidates_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "referencesJson:candidates->read_idea_texts.referencesJson",
+      "name": "referencesJson:candidates->read_idea_texts",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "candidates"
+      },
+      "source_output": "referencesJson",
+      "destination_node": {
+        "$component_ref": "read_idea_texts"
+      },
+      "destination_input": "referencesJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "contents:read_idea_texts->first_read_wrap.contents",
+      "name": "contents:read_idea_texts->first_read_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_idea_texts"
+      },
+      "source_output": "contents",
+      "destination_node": {
+        "$component_ref": "first_read_wrap"
+      },
+      "destination_input": "contents"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "output:first_read_wrap->first_read.text",
+      "name": "output:first_read_wrap->first_read",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "first_read_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "first_read"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:first_read->first_read_branch.verdict",
+      "name": "verdict:first_read->first_read_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "first_read"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "first_read_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "againJson:first_read->read_idea_texts_again.againJson",
+      "name": "againJson:first_read->read_idea_texts_again",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "first_read"
+      },
+      "source_output": "againJson",
+      "destination_node": {
+        "$component_ref": "read_idea_texts_again"
+      },
+      "destination_input": "againJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "referencesJson:candidates->offer_wrap.referencesJson",
+      "name": "referencesJson:candidates->offer_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "candidates"
+      },
+      "source_output": "referencesJson",
+      "destination_node": {
+        "$component_ref": "offer_wrap"
+      },
+      "destination_input": "referencesJson"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "contents:read_idea_texts->offer_wrap.contents",
+      "name": "contents:read_idea_texts->offer_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_idea_texts"
+      },
+      "source_output": "contents",
+      "destination_node": {
+        "$component_ref": "offer_wrap"
+      },
+      "destination_input": "contents"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "contents:read_idea_texts_again->offer_wrap.contentsAgain",
+      "name": "contents:read_idea_texts_again->offer_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "read_idea_texts_again"
+      },
+      "source_output": "contents",
+      "destination_node": {
+        "$component_ref": "offer_wrap"
+      },
+      "destination_input": "contentsAgain"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "output:offer_wrap->offer.text",
+      "name": "output:offer_wrap->offer",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "offer_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "offer"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "ideas:offer->emit_ideas_payload.ideas",
+      "name": "ideas:offer->emit_ideas_payload",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "offer"
       },
       "source_output": "ideas",
       "destination_node": {
@@ -831,12 +1813,12 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "ideas:prepare_ideas->idea_selection_gate.ideas",
-      "name": "ideas:prepare_ideas->idea_selection_gate",
+      "id": "ideas:offer->idea_selection_gate.ideas",
+      "name": "ideas:offer->idea_selection_gate",
       "description": "",
       "metadata": {},
       "source_node": {
-        "$component_ref": "prepare_ideas"
+        "$component_ref": "offer"
       },
       "source_output": "ideas",
       "destination_node": {
@@ -846,12 +1828,12 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "reason:prepare_ideas->idea_selection_gate.reason",
-      "name": "reason:prepare_ideas->idea_selection_gate",
+      "id": "reason:offer->idea_selection_gate.reason",
+      "name": "reason:offer->idea_selection_gate",
       "description": "",
       "metadata": {},
       "source_node": {
-        "$component_ref": "prepare_ideas"
+        "$component_ref": "offer"
       },
       "source_output": "reason",
       "destination_node": {
@@ -891,8 +1873,8 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "selectedIdeaJson:idea_selection_gate->reserve_idea.selectedIdeaJson",
-      "name": "selectedIdeaJson:idea_selection_gate->reserve_idea",
+      "id": "selectedIdeaJson:idea_selection_gate->reserve_pick_wrap.selectedIdeaJson",
+      "name": "selectedIdeaJson:idea_selection_gate->reserve_pick_wrap",
       "description": "",
       "metadata": {},
       "source_node": {
@@ -900,29 +1882,89 @@
       },
       "source_output": "selectedIdeaJson",
       "destination_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_pick_wrap"
       },
       "destination_input": "selectedIdeaJson"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "ideas:prepare_ideas->reserve_idea.ideas",
-      "name": "ideas:prepare_ideas->reserve_idea",
+      "id": "ideas:offer->reserve_pick_wrap.ideas",
+      "name": "ideas:offer->reserve_pick_wrap",
       "description": "",
       "metadata": {},
       "source_node": {
-        "$component_ref": "prepare_ideas"
+        "$component_ref": "offer"
       },
       "source_output": "ideas",
       "destination_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_pick_wrap"
       },
       "destination_input": "ideas"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "cinatra_run_id:start->reserve_idea.cinatra_run_id",
-      "name": "cinatra_run_id:start->reserve_idea",
+      "id": "output:reserve_pick_wrap->reserve_pick.text",
+      "name": "output:reserve_pick_wrap->reserve_pick",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:reserve_pick->reserve_pick_branch.verdict",
+      "name": "verdict:reserve_pick->reserve_pick_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "reserve_pick_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "sentence:reserve_pick->reserve_pick_refuse.sentence",
+      "name": "sentence:reserve_pick->reserve_pick_refuse",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "reserve_pick_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "sentence:reserve_pick->reserve_pick_refused.sentence",
+      "name": "sentence:reserve_pick->reserve_pick_refused",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "reserve_pick_refused"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->reserve_pick_refuse.cinatra_run_id",
+      "name": "cinatra_run_id:start->reserve_pick_refuse",
       "description": "",
       "metadata": {},
       "source_node": {
@@ -930,18 +1972,183 @@
       },
       "source_output": "cinatra_run_id",
       "destination_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_pick_refuse"
       },
       "destination_input": "cinatra_run_id"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "idea:reserve_idea->draft_flow.idea",
-      "name": "idea:reserve_idea->draft_flow",
+      "id": "ideaArtifactId:reserve_pick->reserve_write.ideaArtifactId",
+      "name": "ideaArtifactId:reserve_pick->reserve_write",
       "description": "",
       "metadata": {},
       "source_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "ideaArtifactId",
+      "destination_node": {
+        "$component_ref": "reserve_write"
+      },
+      "destination_input": "ideaArtifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "ideaRevisionId:reserve_pick->reserve_write.ideaRevisionId",
+      "name": "ideaRevisionId:reserve_pick->reserve_write",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "ideaRevisionId",
+      "destination_node": {
+        "$component_ref": "reserve_write"
+      },
+      "destination_input": "ideaRevisionId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->reserve_write.cinatra_run_id",
+      "name": "cinatra_run_id:start->reserve_write",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "reserve_write"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "inserted:reserve_write->reserve_outcome_wrap.inserted",
+      "name": "inserted:reserve_write->reserve_outcome_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_write"
+      },
+      "source_output": "inserted",
+      "destination_node": {
+        "$component_ref": "reserve_outcome_wrap"
+      },
+      "destination_input": "inserted"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "conflict:reserve_write->reserve_outcome_wrap.conflict",
+      "name": "conflict:reserve_write->reserve_outcome_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_write"
+      },
+      "source_output": "conflict",
+      "destination_node": {
+        "$component_ref": "reserve_outcome_wrap"
+      },
+      "destination_input": "conflict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "row:reserve_write->reserve_outcome_wrap.row",
+      "name": "row:reserve_write->reserve_outcome_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_write"
+      },
+      "source_output": "row",
+      "destination_node": {
+        "$component_ref": "reserve_outcome_wrap"
+      },
+      "destination_input": "row"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "output:reserve_outcome_wrap->reserve_outcome.text",
+      "name": "output:reserve_outcome_wrap->reserve_outcome",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_outcome_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:reserve_outcome->reserve_outcome_branch.verdict",
+      "name": "verdict:reserve_outcome->reserve_outcome_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "reserve_outcome_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "sentence:reserve_outcome->reserve_write_refuse.sentence",
+      "name": "sentence:reserve_outcome->reserve_write_refuse",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "reserve_write_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "sentence:reserve_outcome->reserve_write_refused.sentence",
+      "name": "sentence:reserve_outcome->reserve_write_refused",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "source_output": "sentence",
+      "destination_node": {
+        "$component_ref": "reserve_write_refused"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->reserve_write_refuse.cinatra_run_id",
+      "name": "cinatra_run_id:start->reserve_write_refuse",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "reserve_write_refuse"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "idea:reserve_pick->draft_flow.idea",
+      "name": "idea:reserve_pick->draft_flow",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
       },
       "source_output": "idea",
       "destination_node": {
@@ -1176,23 +2383,38 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "ideaArtifactId:reserve_idea->complete_relation.ideaArtifactId",
-      "name": "ideaArtifactId:reserve_idea->complete_relation",
+      "id": "claimId:reserve_outcome->complete_check_wrap.claimId",
+      "name": "claimId:reserve_outcome->complete_check_wrap",
       "description": "",
       "metadata": {},
       "source_node": {
-        "$component_ref": "reserve_idea"
+        "$component_ref": "reserve_outcome"
+      },
+      "source_output": "claimId",
+      "destination_node": {
+        "$component_ref": "complete_check_wrap"
+      },
+      "destination_input": "claimId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "ideaArtifactId:reserve_pick->complete_check_wrap.ideaArtifactId",
+      "name": "ideaArtifactId:reserve_pick->complete_check_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
       },
       "source_output": "ideaArtifactId",
       "destination_node": {
-        "$component_ref": "complete_relation"
+        "$component_ref": "complete_check_wrap"
       },
       "destination_input": "ideaArtifactId"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "artifactId:write_draft->complete_relation.draftArtifactId",
-      "name": "artifactId:write_draft->complete_relation",
+      "id": "artifactId:write_draft->complete_check_wrap.draftArtifactId",
+      "name": "artifactId:write_draft->complete_check_wrap",
       "description": "",
       "metadata": {},
       "source_node": {
@@ -1200,29 +2422,89 @@
       },
       "source_output": "artifactId",
       "destination_node": {
-        "$component_ref": "complete_relation"
+        "$component_ref": "complete_check_wrap"
       },
       "destination_input": "draftArtifactId"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "representationRevisionId:write_draft->complete_relation.draftRevisionId",
-      "name": "representationRevisionId:write_draft->complete_relation",
+      "id": "output:complete_check_wrap->complete_check.text",
+      "name": "output:complete_check_wrap->complete_check",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "complete_check_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "complete_check"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:complete_check->complete_check_branch.verdict",
+      "name": "verdict:complete_check->complete_check_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "complete_check"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "complete_check_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "claimId:reserve_outcome->complete_write.claimId",
+      "name": "claimId:reserve_outcome->complete_write",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "source_output": "claimId",
+      "destination_node": {
+        "$component_ref": "complete_write"
+      },
+      "destination_input": "claimId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "ideaArtifactId:reserve_pick->complete_write.ideaArtifactId",
+      "name": "ideaArtifactId:reserve_pick->complete_write",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "ideaArtifactId",
+      "destination_node": {
+        "$component_ref": "complete_write"
+      },
+      "destination_input": "ideaArtifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifactId:write_draft->complete_write.draftArtifactId",
+      "name": "artifactId:write_draft->complete_write",
       "description": "",
       "metadata": {},
       "source_node": {
         "$component_ref": "write_draft"
       },
-      "source_output": "representationRevisionId",
+      "source_output": "artifactId",
       "destination_node": {
-        "$component_ref": "complete_relation"
+        "$component_ref": "complete_write"
       },
-      "destination_input": "draftRevisionId"
+      "destination_input": "draftArtifactId"
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "cinatra_run_id:start->complete_relation.cinatra_run_id",
-      "name": "cinatra_run_id:start->complete_relation",
+      "id": "cinatra_run_id:start->complete_write.cinatra_run_id",
+      "name": "cinatra_run_id:start->complete_write",
       "description": "",
       "metadata": {},
       "source_node": {
@@ -1230,9 +2512,219 @@
       },
       "source_output": "cinatra_run_id",
       "destination_node": {
-        "$component_ref": "complete_relation"
+        "$component_ref": "complete_write"
       },
       "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "claimId:reserve_outcome->complete_retry_read.claimId",
+      "name": "claimId:reserve_outcome->complete_retry_read",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_outcome"
+      },
+      "source_output": "claimId",
+      "destination_node": {
+        "$component_ref": "complete_retry_read"
+      },
+      "destination_input": "claimId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "ideaArtifactId:reserve_pick->complete_retry_read.ideaArtifactId",
+      "name": "ideaArtifactId:reserve_pick->complete_retry_read",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "reserve_pick"
+      },
+      "source_output": "ideaArtifactId",
+      "destination_node": {
+        "$component_ref": "complete_retry_read"
+      },
+      "destination_input": "ideaArtifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifactId:write_draft->complete_retry_read.draftArtifactId",
+      "name": "artifactId:write_draft->complete_retry_read",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "write_draft"
+      },
+      "source_output": "artifactId",
+      "destination_node": {
+        "$component_ref": "complete_retry_read"
+      },
+      "destination_input": "draftArtifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->complete_retry_read.cinatra_run_id",
+      "name": "cinatra_run_id:start->complete_retry_read",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "complete_retry_read"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "updated:complete_write->complete_result_wrap.updated",
+      "name": "updated:complete_write->complete_result_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "complete_write"
+      },
+      "source_output": "updated",
+      "destination_node": {
+        "$component_ref": "complete_result_wrap"
+      },
+      "destination_input": "updated"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "rows:complete_retry_read->complete_result_wrap.rows",
+      "name": "rows:complete_retry_read->complete_result_wrap",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "complete_retry_read"
+      },
+      "source_output": "rows",
+      "destination_node": {
+        "$component_ref": "complete_result_wrap"
+      },
+      "destination_input": "rows"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "output:complete_result_wrap->complete_result.text",
+      "name": "output:complete_result_wrap->complete_result",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "complete_result_wrap"
+      },
+      "source_output": "output",
+      "destination_node": {
+        "$component_ref": "complete_result"
+      },
+      "destination_input": "text"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "verdict:complete_result->complete_result_branch.verdict",
+      "name": "verdict:complete_result->complete_result_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "complete_result"
+      },
+      "source_output": "verdict",
+      "destination_node": {
+        "$component_ref": "complete_result_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifactId:write_draft->gather_draft_review.draftArtifactId",
+      "name": "artifactId:write_draft->gather_draft_review",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "write_draft"
+      },
+      "source_output": "artifactId",
+      "destination_node": {
+        "$component_ref": "gather_draft_review"
+      },
+      "destination_input": "draftArtifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "representationRevisionId:write_draft->gather_draft_review.draftRevisionId",
+      "name": "representationRevisionId:write_draft->gather_draft_review",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "write_draft"
+      },
+      "source_output": "representationRevisionId",
+      "destination_node": {
+        "$component_ref": "gather_draft_review"
+      },
+      "destination_input": "draftRevisionId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifactId:file_image->gather_draft_review.imageArtifactId",
+      "name": "artifactId:file_image->gather_draft_review",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "file_image"
+      },
+      "source_output": "artifactId",
+      "destination_node": {
+        "$component_ref": "gather_draft_review"
+      },
+      "destination_input": "imageArtifactId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "representationRevisionId:file_image->gather_draft_review.imageRevisionId",
+      "name": "representationRevisionId:file_image->gather_draft_review",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "file_image"
+      },
+      "source_output": "representationRevisionId",
+      "destination_node": {
+        "$component_ref": "gather_draft_review"
+      },
+      "destination_input": "imageRevisionId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->gather_draft_review.cinatra_run_id",
+      "name": "cinatra_run_id:start->gather_draft_review",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "gather_draft_review"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "reviewTargets:gather_draft_review->draft_review_gate.reviewTargets",
+      "name": "reviewTargets:gather_draft_review->draft_review_gate",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "gather_draft_review"
+      },
+      "source_output": "reviewTargets",
+      "destination_node": {
+        "$component_ref": "draft_review_gate"
+      },
+      "destination_input": "reviewTargets"
     },
     {
       "component_type": "DataFlowEdge",
@@ -1296,36 +2788,6 @@
     },
     {
       "component_type": "DataFlowEdge",
-      "id": "artifactId:file_image->complete_relation.imageArtifactId",
-      "name": "artifactId:file_image->complete_relation",
-      "description": "",
-      "metadata": {},
-      "source_node": {
-        "$component_ref": "file_image"
-      },
-      "source_output": "artifactId",
-      "destination_node": {
-        "$component_ref": "complete_relation"
-      },
-      "destination_input": "imageArtifactId"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "id": "representationRevisionId:file_image->complete_relation.imageRevisionId",
-      "name": "representationRevisionId:file_image->complete_relation",
-      "description": "",
-      "metadata": {},
-      "source_node": {
-        "$component_ref": "file_image"
-      },
-      "source_output": "representationRevisionId",
-      "destination_node": {
-        "$component_ref": "complete_relation"
-      },
-      "destination_input": "imageRevisionId"
-    },
-    {
-      "component_type": "DataFlowEdge",
       "id": "content:draft_flow->emit_draft_payload.content",
       "name": "content:draft_flow->emit_draft_payload",
       "description": "",
@@ -1338,21 +2800,6 @@
         "$component_ref": "emit_draft_payload"
       },
       "destination_input": "content"
-    },
-    {
-      "component_type": "DataFlowEdge",
-      "id": "reviewTargets:complete_relation->draft_review_gate.reviewTargets",
-      "name": "reviewTargets:complete_relation->draft_review_gate",
-      "description": "",
-      "metadata": {},
-      "source_node": {
-        "$component_ref": "complete_relation"
-      },
-      "source_output": "reviewTargets",
-      "destination_node": {
-        "$component_ref": "draft_review_gate"
-      },
-      "destination_input": "reviewTargets"
     },
     {
       "component_type": "DataFlowEdge",
@@ -2065,19 +3512,30 @@
         }
       }
     },
-    "prepare_ideas": {
+    "release_lapsed_claims": {
       "component_type": "ApiNode",
-      "id": "prepare_ideas",
-      "name": "Read the organisation's unused blog ideas",
+      "id": "release_lapsed_claims",
+      "name": "Release every lapsed idea reservation",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
-        "tool": "extension_tool",
+        "tool": "extension_data",
         "input": {
-          "name": "stored_ideas",
-          "input": {
-            "op": "prepare",
-            "ideaType": "@cinatra-ai/blog-idea-artifact:blog-idea"
+          "table": "idea_claims",
+          "operation": "updateWhere",
+          "set": {
+            "state": "released",
+            "active_idea_key": null,
+            "expires_at": null
+          },
+          "where": {
+            "state": "reserved",
+            "expires_at": {
+              "beforeOrAtNow": true
+            }
+          },
+          "expect": {
+            "state": "reserved"
           }
         },
         "agent_run_id": "{{ cinatra_run_id }}"
@@ -2087,6 +3545,810 @@
           "title": "cinatra_run_id",
           "type": "string",
           "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "updated",
+          "type": "integer",
+          "default": 0
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "write",
+          "requiresApproval": false,
+          "publishes": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "The first step of the stored-ideas preparation: ONE compare-and-set that releases every reservation of the organisation whose expiry is at or before the host's now (state reserved -> released, active key and expiry cleared; the row stays as history). The database decides lapse inside the statement, so a lease renewed or a claim replaced before it runs is not released. A reservation with no expiry and a drafted claim are never released."
+        }
+      }
+    },
+    "list_ideas": {
+      "component_type": "ApiNode",
+      "id": "list_ideas",
+      "name": "List the organisation's stored blog ideas",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "artifacts_list",
+        "input": {
+          "types": [
+            "@cinatra-ai/blog-idea-artifact:blog-idea"
+          ],
+          "limit": 100,
+          "pages": 10
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "artifacts",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Walks the listing of the organisation's blog ideas (the type this extension declares as a dependency), newest first: at most ten pages of a hundred, following each page's cursor, each idea once. The host's walk answers the summaries in order."
+        }
+      }
+    },
+    "walked_ideas_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "walked_ideas_wrap",
+      "name": "Hand the listed ideas to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the listed idea summaries to walked_ideas as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "artifacts",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"artifacts\": {{ artifacts | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "walked_ideas": {
+      "component_type": "PluginExtractNode",
+      "id": "walked_ideas",
+      "name": "Collect the listed ideas' ids",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers the ids of the listed ideas (each non-empty id once, in listing order) as the JSON text of a list, and the verdict ideas when there is at least one, else none."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "idsJson",
+          "type": "string",
+          "default": "[]"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def walked: [(.artifacts | list)[] | select(type == \"object\") | (.artifactId | text) | select(. != \"\")] | reduce .[] as $id ({seen: {}, out: []}; if .seen[$id] then . else .seen[$id] = true | .out += [$id] end) | .out; if (walked | length) > 0 then \"ideas\" else \"none\" end",
+        "idsJson": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def walked: [(.artifacts | list)[] | select(type == \"object\") | (.artifactId | text) | select(. != \"\")] | reduce .[] as $id ({seen: {}, out: []}; if .seen[$id] then . else .seen[$id] = true | .out += [$id] end) | .out; walked | tojson"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "walked_ideas_branch": {
+      "component_type": "BranchingNode",
+      "id": "walked_ideas_branch",
+      "name": "Go on to the reservations only with listed ideas",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ideas goes on to read which listed ideas are taken; none (no stored idea at all) goes straight to offer_wrap, which offers nothing and gives the empty-list sentence."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ideas"
+      ],
+      "mapping": {
+        "ideas": "ideas"
+      }
+    },
+    "read_taken_claims": {
+      "component_type": "ApiNode",
+      "id": "read_taken_claims",
+      "name": "Read which listed ideas hold an active claim",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "extension_data",
+        "input": {
+          "table": "idea_claims",
+          "operation": "select",
+          "columns": [
+            "active_idea_key"
+          ],
+          "where": {
+            "active_idea_key": {
+              "in": "{{ idsJson }}"
+            }
+          },
+          "limit": 1000
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "idsJson",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "rows",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Selects the active claims (reserved or drafted: a released claim has no active key) of the listed ideas, across all runs of the organisation. The unique rule on (organisation, active key) gives at most one row per listed idea, so at most 1000 rows, which the limit holds."
+        }
+      }
+    },
+    "read_old_drafted": {
+      "component_type": "ApiNode",
+      "id": "read_old_drafted",
+      "name": "Read which listed ideas were drafted under the older table",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "extension_data",
+        "input": {
+          "table": "idea_drafts",
+          "operation": "select",
+          "columns": [
+            "idea_artifact_id"
+          ],
+          "where": {
+            "idea_artifact_id": {
+              "in": "{{ idsJson }}"
+            },
+            "state": "drafted"
+          },
+          "limit": 1000
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "idsJson",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "rows",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Reads the older table idea_drafts, which installations of earlier versions still hold: the listed ideas with a drafted row. Its unique rule on (organisation, idea, state) gives at most one such row per idea. The flow never writes this table."
+        }
+      }
+    },
+    "read_old_lapsed": {
+      "component_type": "ApiNode",
+      "id": "read_old_lapsed",
+      "name": "Read which older reservations of listed ideas have lapsed",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "extension_data",
+        "input": {
+          "table": "idea_drafts",
+          "operation": "select",
+          "columns": [
+            "idea_artifact_id"
+          ],
+          "where": {
+            "idea_artifact_id": {
+              "in": "{{ idsJson }}"
+            },
+            "state": "reserved",
+            "expires_at": {
+              "beforeOrAtNow": true
+            }
+          },
+          "limit": 1000
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "idsJson",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "rows",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Reads the older table idea_drafts: the listed ideas whose reserved row expired at or before the host's now. Those no longer take their idea, as the older version's sweep released them. It runs before read_old_reserved, so a row that lapses between the two reads still counts as taken."
+        }
+      }
+    },
+    "read_old_reserved": {
+      "component_type": "ApiNode",
+      "id": "read_old_reserved",
+      "name": "Read which listed ideas hold an older reservation",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "extension_data",
+        "input": {
+          "table": "idea_drafts",
+          "operation": "select",
+          "columns": [
+            "idea_artifact_id"
+          ],
+          "where": {
+            "idea_artifact_id": {
+              "in": "{{ idsJson }}"
+            },
+            "state": "reserved"
+          },
+          "limit": 1000
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "idsJson",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "rows",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Reads the older table idea_drafts: the listed ideas with a reserved row, lapsed or not (a row with no expiry is held, as before)."
+        }
+      }
+    },
+    "candidates_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "candidates_wrap",
+      "name": "Hand the listing and the reservations to the subtraction",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the listed summaries, the active claims and the three readings of the older table to candidates as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "artifacts",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        },
+        {
+          "title": "claims",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        },
+        {
+          "title": "oldDrafted",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        },
+        {
+          "title": "oldLapsed",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        },
+        {
+          "title": "oldReserved",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"artifacts\": {{ artifacts | tojson | replace('`', '\\\\u0060') }}, \"claims\": {{ claims | tojson | replace('`', '\\\\u0060') }}, \"oldDrafted\": {{ oldDrafted | tojson | replace('`', '\\\\u0060') }}, \"oldLapsed\": {{ oldLapsed | tojson | replace('`', '\\\\u0060') }}, \"oldReserved\": {{ oldReserved | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "candidates": {
+      "component_type": "PluginExtractNode",
+      "id": "candidates",
+      "name": "Keep the first hundred listed ideas nothing takes",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Subtracts from the listed ideas (each once, in listing order) every idea that is taken: an active claim in idea_claims, a drafted row in idea_drafts, or a reserved row in idea_drafts that has not lapsed. Keeps the first hundred that remain, as the JSON text of a list of {artifactId, representationRevisionId} (the listing's latest revision). The verdict is read when one remains, else none."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "referencesJson",
+          "type": "string",
+          "default": "[]"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def taken: ([(.claims | list)[] | select(type == \"object\") | .active_idea_key | text] + [(.oldDrafted | list)[] | select(type == \"object\") | .idea_artifact_id | text] + ([(.oldReserved | list)[] | select(type == \"object\") | .idea_artifact_id | text] - [(.oldLapsed | list)[] | select(type == \"object\") | .idea_artifact_id | text])) | map(select(. != \"\")) | map({key: ., value: true}) | from_entries; def candidates: taken as $taken | [(.artifacts | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.latestRepresentationRevisionId | text)} | select(.artifactId != \"\")] | reduce .[] as $r ({seen: {}, out: []}; if .seen[$r.artifactId] then . else .seen[$r.artifactId] = true | .out += [$r] end) | .out | map(select($taken[.artifactId] | not)) | .[:100]; if (candidates | length) > 0 then \"read\" else \"none\" end",
+        "referencesJson": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def taken: ([(.claims | list)[] | select(type == \"object\") | .active_idea_key | text] + [(.oldDrafted | list)[] | select(type == \"object\") | .idea_artifact_id | text] + ([(.oldReserved | list)[] | select(type == \"object\") | .idea_artifact_id | text] - [(.oldLapsed | list)[] | select(type == \"object\") | .idea_artifact_id | text])) | map(select(. != \"\")) | map({key: ., value: true}) | from_entries; def candidates: taken as $taken | [(.artifacts | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.latestRepresentationRevisionId | text)} | select(.artifactId != \"\")] | reduce .[] as $r ({seen: {}, out: []}; if .seen[$r.artifactId] then . else .seen[$r.artifactId] = true | .out += [$r] end) | .out | map(select($taken[.artifactId] | not)) | .[:100]; candidates | tojson"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "candidates_branch": {
+      "component_type": "BranchingNode",
+      "id": "candidates_branch",
+      "name": "Read texts only for ideas that remain",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "read goes on to read the remaining ideas' texts; none goes straight to offer_wrap, which offers nothing and gives the empty-list sentence."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "read"
+      ],
+      "mapping": {
+        "read": "read"
+      }
+    },
+    "read_idea_texts": {
+      "component_type": "ApiNode",
+      "id": "read_idea_texts",
+      "name": "Read the remaining ideas' texts",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "artifact_content_read",
+        "input": {
+          "references": "{{ referencesJson }}",
+          "objectType": "@cinatra-ai/blog-idea-artifact:blog-idea"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "referencesJson",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "contents",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Reads the text of each remaining idea in one batch, at the revision the listing named, bound to the idea type: up to 256 KiB per text and 1 MiB in all. Each entry answers its text, or null with a reason (total-cap when the 1 MiB was spent before it)."
+        }
+      }
+    },
+    "first_read_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "first_read_wrap",
+      "name": "Hand the first read to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the first batch's entries to first_read as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "contents",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"contents\": {{ contents | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "first_read": {
+      "component_type": "PluginExtractNode",
+      "id": "first_read",
+      "name": "Find the texts the budget stopped",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Finds the entries the batch's 1 MiB budget stopped: an entry answered total-cap, and an entry the remaining budget cut (truncated with fewer than 262144 bytes of text, where the single read's own cap would have given 262144). They are read once more; the verdict is again when there is one, else done."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "againJson",
+          "type": "string",
+          "default": "[]"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def by_budget: (.reason == \"total-cap\") or ((.text | type) == \"string\" and .truncated == true and ((.text | utf8bytelength) < 262144)); def again: [(.contents | list)[] | select(type == \"object\") | select(by_budget) | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text)} | select(.artifactId != \"\")]; if (again | length) > 0 then \"again\" else \"done\" end",
+        "againJson": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def by_budget: (.reason == \"total-cap\") or ((.text | type) == \"string\" and .truncated == true and ((.text | utf8bytelength) < 262144)); def again: [(.contents | list)[] | select(type == \"object\") | select(by_budget) | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text)} | select(.artifactId != \"\")]; again | tojson"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "first_read_branch": {
+      "component_type": "BranchingNode",
+      "id": "first_read_branch",
+      "name": "Read the stopped texts once more",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "again goes to read_idea_texts_again; done goes straight to offer_wrap."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "again",
+        "default"
+      ],
+      "mapping": {
+        "again": "again"
+      }
+    },
+    "read_idea_texts_again": {
+      "component_type": "ApiNode",
+      "id": "read_idea_texts_again",
+      "name": "Read the stopped texts once more",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "artifact_content_read",
+        "input": {
+          "references": "{{ againJson }}",
+          "objectType": "@cinatra-ai/blog-idea-artifact:blog-idea"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "againJson",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "contents",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "The second and last batch: the texts the first batch's budget stopped, with a fresh 1 MiB budget. A text this batch does not read whole either is left out of the offer."
+        }
+      }
+    },
+    "offer_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "offer_wrap",
+      "name": "Hand the remaining ideas and their texts to the offer",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the remaining ideas (the JSON text of their list) and the entries of the first and second batch to offer as ONE JSON object. Behind the none branches and behind done, the steps that did not run leave their inputs at their defaults: an empty list and no entries. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "referencesJson",
+          "type": "string",
+          "default": "[]"
+        },
+        {
+          "title": "contents",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        },
+        {
+          "title": "contentsAgain",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"referencesJson\": {{ referencesJson | tojson | replace('`', '\\\\u0060') }}, \"contents\": {{ contents | tojson | replace('`', '\\\\u0060') }}, \"contentsAgain\": {{ contentsAgain | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "offer": {
+      "component_type": "PluginExtractNode",
+      "id": "offer",
+      "name": "Offer the ideas whose text was read",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "The list the gate offers, in listing order: each remaining idea whose text was read whole, by the first batch or else by the second (a text the single read's own 256 KiB cap cut counts as read, as before), as {artifactId, representationRevisionId, text, title}, the title being the first line of the text without a leading Title: prefix. An idea whose text was not read (any reason, or still stopped by the budget after the second batch) is left out, so no idea is offered without its text. An empty list comes with the empty-list sentence, which the gate shows; the reason is empty otherwise."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
         }
       ],
       "outputs": [
@@ -2103,22 +4365,22 @@
         {
           "title": "reason",
           "type": "string",
-          "default": ""
-        },
-        {
-          "title": "ok",
-          "type": "boolean",
-          "default": false
+          "default": "There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run. This list was read when the run reached this step, and it does not change while the run waits here. Generate new ideas; the next run of this pipeline offers them."
         }
       ],
-      "metadata": {
-        "cinatra": {
-          "riskClass": "read_only",
-          "requiresApproval": false,
-          "packageName": "@cinatra-ai/blog-pipeline-agent",
-          "description": "The preparation step of plan (C) section 5.1: it lists every blog idea the organisation holds through the dependency this extension declares, reads each unused one, subtracts the ideas a draft already used or another run reserved, and hands the rest to the gate as the list a person chooses from. An empty list comes back with the sentence the run ends on, never with a pick."
-        }
-      }
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "ideas": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of)}]; offered",
+        "reason": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of)}]; if (offered | length) > 0 then \"\" else \"There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run. This list was read when the run reached this step, and it does not change while the run waits here. Generate new ideas; the next run of this pipeline offers them.\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
     },
     "emit_ideas_payload": {
       "component_type": "OutputMessageNode",
@@ -2197,29 +4459,22 @@
         }
       ]
     },
-    "reserve_idea": {
-      "component_type": "ApiNode",
-      "id": "reserve_idea",
-      "name": "Take the chosen idea for this run",
-      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
-      "http_method": "POST",
-      "data": {
-        "tool": "extension_tool",
-        "input": {
-          "name": "stored_ideas",
-          "input": {
-            "op": "reserve",
-            "ideaType": "@cinatra-ai/blog-idea-artifact:blog-idea",
-            "pick": "{{ selectedIdeaJson }}",
-            "offered": "{# pyagentspec-input-hint (do not remove): {{ ideas }} #}{{ ideas | tojson }}"
-          }
-        },
-        "agent_run_id": "{{ cinatra_run_id }}"
+    "reserve_pick_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "reserve_pick_wrap",
+      "name": "Hand the pick and the offered list to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the person's pick (selectedIdeaJson, the gate's one string) and the very list the gate offered (ideas) to reserve_pick as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
       },
       "inputs": [
         {
           "title": "selectedIdeaJson",
-          "type": "string"
+          "type": "string",
+          "default": ""
         },
         {
           "title": "ideas",
@@ -2230,6 +4485,134 @@
             }
           },
           "default": []
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"selectedIdeaJson\": {{ selectedIdeaJson | tojson | replace('`', '\\\\u0060') }}, \"ideas\": {{ ideas | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "reserve_pick": {
+      "component_type": "PluginExtractNode",
+      "id": "reserve_pick",
+      "name": "Check the pick against the offered list",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Validates the pick against the list the gate offered, failing closed in this order: no-list when the list holds no usable entry (an entry needs a text artifactId and representationRevisionId); nothing-picked when the pick, read as JSON text (blank or unparseable is nothing), names no artifactId or no representationRevisionId as text; not-offered when no offered entry has both; else ok, with the matched idea's id, revision, its words (idea) and its title (the offered title, else the first line of its text). Each refusal answers the sentence the run fails with."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The chosen blog idea could not be checked, so no idea is taken."
+        },
+        {
+          "title": "ideaArtifactId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "ideaRevisionId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "idea",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "ideaTitle",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; verdict",
+        "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; verdict as $v | if $v == \"no-list\" then \"The idea gate has no offered list to validate a pick against, so no idea can be taken. The run stops rather than drafting an idea nobody chose.\" elif $v == \"nothing-picked\" then \"No blog idea was chosen at the idea gate. Pick exactly one idea from the list \\u2014 nothing is chosen for you.\" elif $v == \"not-offered\" then \"The chosen idea (\" + pick_id + \") is not one of the \" + (offered_ideas | length | tostring) + \" ideas the gate offered, or it has been rewritten since the list was drawn. Refresh the list and pick again.\" else \"\" end",
+        "ideaArtifactId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.artifactId else \"\" end",
+        "ideaRevisionId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.representationRevisionId else \"\" end",
+        "idea": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.text else \"\" end",
+        "ideaTitle": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then (chosen | if .title == \"\" then (.text | title_of) else .title end) else \"\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "reserve_pick_branch": {
+      "component_type": "BranchingNode",
+      "id": "reserve_pick_branch",
+      "name": "Take the idea only for a pick that holds",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to reserve_write; every other verdict, and any value that is not exactly ok, goes to reserve_pick_refuse, which fails the run with the check's sentence. Nothing is written."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "reserve_pick_refuse": {
+      "component_type": "ApiNode",
+      "id": "reserve_pick_refuse",
+      "name": "Fail the run with the pick check's sentence",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_refuse",
+        "input": {
+          "sentence": "{{ sentence }}"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The chosen blog idea could not be checked, so no idea is taken."
         },
         {
           "title": "cinatra_run_id",
@@ -2239,9 +4622,72 @@
       ],
       "outputs": [
         {
-          "title": "idea",
-          "type": "string"
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Calls the application's run_refuse with reserve_pick's sentence. The application answers run_refuse as a refusal, so this step fails and the run ends as failed with that sentence. It reads and writes nothing."
+        }
+      }
+    },
+    "reserve_pick_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "reserve_pick_refused",
+      "name": "Emit the refused pick as agent message",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-refused-idea-step",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end."
+        }
+      }
+    },
+    "reserve_write": {
+      "component_type": "ApiNode",
+      "id": "reserve_write",
+      "name": "Take the chosen idea for this run",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "extension_data",
+        "input": {
+          "table": "idea_claims",
+          "operation": "insertIfAbsent",
+          "row": {
+            "idea_artifact_id": "{{ ideaArtifactId }}",
+            "active_idea_key": "{{ ideaArtifactId }}",
+            "idea_revision_id": "{{ ideaRevisionId }}",
+            "state": "reserved",
+            "draft_artifact_id": null,
+            "expires_at": {
+              "boundNow": {
+                "plusMs": 172800000
+              }
+            },
+            "created_at": {
+              "boundNow": true
+            }
+          },
+          "conflictKeys": [
+            "active_idea_key"
+          ]
         },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
         {
           "title": "ideaArtifactId",
           "type": "string"
@@ -2251,14 +4697,26 @@
           "type": "string"
         },
         {
-          "title": "ideaTitle",
+          "title": "cinatra_run_id",
           "type": "string",
           "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "inserted",
+          "type": "boolean",
+          "default": false
         },
         {
-          "title": "reason",
-          "type": "string",
-          "default": ""
+          "title": "conflict",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "title": "row",
+          "type": "object",
+          "default": {}
         }
       ],
       "metadata": {
@@ -2267,7 +4725,185 @@
           "requiresApproval": false,
           "publishes": false,
           "packageName": "@cinatra-ai/blog-pipeline-agent",
-          "description": "The pick is the reservation (plan (C) section 5.1): the chosen artifact and revision are validated against the very list the person was shown and written as one reservation row under the rule that allows one live row per idea, so of two runs offering the same idea only one takes it and the loser is told so. The idea's own words come back as the draft writer's one input. A refused pick answers with its reason and none of the three fields below, which carry no default: the run ends there rather than drafting an idea nobody chose."
+          "description": "The pick is the reservation (plan (C) section 5.1): ONE conditional insert of a reserved claim for the checked idea, expiring 48 hours after the host's now. The table's unique rule on (organisation, active key) is the race's only arbiter: of two runs taking the same idea only one insert lands, and the other answers conflict. The host stamps the organisation and the run, and the database generates the claim id, which the answer's row carries."
+        }
+      }
+    },
+    "reserve_outcome_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "reserve_outcome_wrap",
+      "name": "Hand the reservation's answer to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the conditional insert's answer (inserted, conflict, row) to reserve_outcome as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "inserted",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "title": "conflict",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "title": "row",
+          "type": "object",
+          "default": {}
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"inserted\": {{ inserted | tojson | replace('`', '\\\\u0060') }}, \"conflict\": {{ conflict | tojson | replace('`', '\\\\u0060') }}, \"row\": {{ row | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "reserve_outcome": {
+      "component_type": "PluginExtractNode",
+      "id": "reserve_outcome",
+      "name": "Check the reservation's answer",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers ok with the generated claim id when the insert landed and its row carries a claim id of the uuid form; taken when the table refused it as a conflict (another run holds the idea, whether or not its row is visible); else failed. Each refusal answers the sentence the run fails with."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "claimId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The reservation for this blog idea could not be written to idea_claims, so the run stops rather than drafting an idea another run may also be drafting."
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def verdict: if .inserted == true and (.row | type) == \"object\" and (.row.claim_id | uuid) then \"ok\" elif .conflict == true then \"taken\" else \"failed\" end; verdict",
+        "claimId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def verdict: if .inserted == true and (.row | type) == \"object\" and (.row.claim_id | uuid) then \"ok\" elif .conflict == true then \"taken\" else \"failed\" end; if verdict == \"ok\" then .row.claim_id else \"\" end",
+        "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def verdict: if .inserted == true and (.row | type) == \"object\" and (.row.claim_id | uuid) then \"ok\" elif .conflict == true then \"taken\" else \"failed\" end; verdict as $v | if $v == \"ok\" then \"\" elif $v == \"taken\" then \"That blog idea was just taken by another run. The list has been refreshed \\u2014 pick another one.\" else \"The reservation for this blog idea could not be written to idea_claims, so the run stops rather than drafting an idea another run may also be drafting.\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "reserve_outcome_branch": {
+      "component_type": "BranchingNode",
+      "id": "reserve_outcome_branch",
+      "name": "Draft only an idea this run took",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to the draft writer with the idea's words; every other verdict goes to reserve_write_refuse, which fails the run with the sentence: nothing is silently re-picked."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "reserve_write_refuse": {
+      "component_type": "ApiNode",
+      "id": "reserve_write_refuse",
+      "name": "Fail the run with the reservation's sentence",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_refuse",
+        "input": {
+          "sentence": "{{ sentence }}"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "The chosen blog idea could not be checked, so no idea is taken."
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Calls the application's run_refuse with reserve_outcome's sentence. The application answers run_refuse as a refusal, so this step fails and the run ends as failed with that sentence. It reads and writes nothing."
+        }
+      }
+    },
+    "reserve_write_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "reserve_write_refused",
+      "name": "Emit the refused reservation as agent message",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-refused-idea-step",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end."
         }
       }
     },
@@ -5119,34 +7755,371 @@
         }
       }
     },
-    "complete_relation": {
+    "complete_check_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "complete_check_wrap",
+      "name": "Hand the claim and the draft to their check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the claim id the reservation answered, the idea and the written draft to complete_check as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "claimId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "ideaArtifactId",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "draftArtifactId",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"claimId\": {{ claimId | tojson | replace('`', '\\\\u0060') }}, \"ideaArtifactId\": {{ ideaArtifactId | tojson | replace('`', '\\\\u0060') }}, \"draftArtifactId\": {{ draftArtifactId | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "complete_check": {
+      "component_type": "PluginExtractNode",
+      "id": "complete_check",
+      "name": "Check the claim before completing it",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers write when the claim id has the uuid form and the idea and the draft are not blank; else skip, so a malformed claim never reaches the database."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; if (.claimId | uuid) and ((.ideaArtifactId | text | jstrim) != \"\") and ((.draftArtifactId | text | jstrim) != \"\") then \"write\" else \"skip\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "complete_check_branch": {
+      "component_type": "BranchingNode",
+      "id": "complete_check_branch",
+      "name": "Complete only a well-formed claim",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "write goes on to complete_write; skip goes on to emit_draft_payload without completing anything and without filing review targets, so the review step receives its empty default and an uncompleted reservation lapses on its own."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "write"
+      ],
+      "mapping": {
+        "write": "write"
+      }
+    },
+    "complete_write": {
       "component_type": "ApiNode",
-      "id": "complete_relation",
-      "name": "Record this idea's draft and gather the review's targets",
+      "id": "complete_write",
+      "name": "Record this idea's draft",
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
-        "tool": "extension_tool",
+        "tool": "extension_data",
         "input": {
-          "name": "stored_ideas",
-          "input": {
-            "op": "complete",
-            "ideaType": "@cinatra-ai/blog-idea-artifact:blog-idea",
-            "ideaArtifactId": "{{ ideaArtifactId }}",
-            "draftArtifactId": "{{ draftArtifactId }}",
-            "reviewTargets": "[{\"artifactId\": \"{{ draftArtifactId }}\", \"representationRevisionId\": \"{{ draftRevisionId }}\"}, {\"artifactId\": \"{{ imageArtifactId }}\", \"representationRevisionId\": \"{{ imageRevisionId }}\"}]"
+          "table": "idea_claims",
+          "operation": "updateWhere",
+          "set": {
+            "state": "drafted",
+            "draft_artifact_id": "{{ draftArtifactId }}",
+            "expires_at": null
+          },
+          "where": {
+            "claim_id": "{{ claimId }}",
+            "idea_artifact_id": "{{ ideaArtifactId }}",
+            "run_id": {
+              "boundRun": true
+            }
+          },
+          "expect": {
+            "state": "reserved",
+            "active_idea_key": "{{ ideaArtifactId }}",
+            "expires_at": {
+              "afterNow": true
+            }
           }
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "claimId",
+          "type": "string"
+        },
+        {
+          "title": "ideaArtifactId",
+          "type": "string"
+        },
+        {
+          "title": "draftArtifactId",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "updated",
+          "type": "integer",
+          "default": 0
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "write",
+          "requiresApproval": false,
+          "publishes": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Completes the reservation into the relation (plan (C) section 6.1): ONE compare-and-set on the database-generated claim, this run and the idea, moving it to drafted with this draft only while it is still reserved, still holds its active key and has not expired on the host's now. A released or expired claim, a successor claim and a sibling run's claim are never completed; the active key stays held after drafting."
+        }
+      }
+    },
+    "complete_retry_read": {
+      "component_type": "ApiNode",
+      "id": "complete_retry_read",
+      "name": "Check whether this claim is already drafted with this draft",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "extension_data",
+        "input": {
+          "table": "idea_claims",
+          "operation": "select",
+          "columns": [
+            "claim_id"
+          ],
+          "where": {
+            "claim_id": "{{ claimId }}",
+            "idea_artifact_id": "{{ ideaArtifactId }}",
+            "run_id": {
+              "boundRun": true
+            },
+            "state": "drafted",
+            "active_idea_key": "{{ ideaArtifactId }}",
+            "draft_artifact_id": "{{ draftArtifactId }}"
+          },
+          "limit": 1
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "claimId",
+          "type": "string"
+        },
+        {
+          "title": "ideaArtifactId",
+          "type": "string"
+        },
+        {
+          "title": "draftArtifactId",
+          "type": "string"
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "rows",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Reads this run's claim when it is already drafted with this same draft and still holds its key, so a retry of the same completion counts as completed and a different draft never does."
+        }
+      }
+    },
+    "complete_result_wrap": {
+      "component_type": "PluginTemplateNode",
+      "id": "complete_result_wrap",
+      "name": "Hand the completion's answers to its check",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Hands the compare-and-set's count and the retry read's rows to complete_result as ONE JSON object. Every backtick is written as \\u0060, so the text holds no code fence and the next step's extractor reads it whole. It reads nothing and calls nothing."
+        }
+      },
+      "inputs": [
+        {
+          "title": "updated",
+          "type": "integer",
+          "default": 0
+        },
+        {
+          "title": "rows",
+          "type": "array",
+          "json_schema": {
+            "items": {
+              "type": "object"
+            }
+          },
+          "default": []
+        }
+      ],
+      "outputs": [
+        {
+          "title": "output",
+          "type": "string"
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "template": "{\"updated\": {{ updated | tojson | replace('`', '\\\\u0060') }}, \"rows\": {{ rows | tojson | replace('`', '\\\\u0060') }}}",
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "complete_result": {
+      "component_type": "PluginExtractNode",
+      "id": "complete_result",
+      "name": "Decide whether the completion holds",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "Answers ok when the compare-and-set moved exactly one row or the claim is already drafted with this draft; else not-completed."
+        }
+      },
+      "inputs": [
+        {
+          "title": "text",
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "title": "verdict",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "branches": [
+        "next"
+      ],
+      "input_mapping": {},
+      "output_mapping": {},
+      "output_values": {
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; if .updated == 1 or ((.rows | list | length) == 1) then \"ok\" else \"not-completed\" end"
+      },
+      "llm_config": null,
+      "retry": false,
+      "component_plugin_name": "NodesPlugin",
+      "component_plugin_version": "26.1.0"
+    },
+    "complete_result_branch": {
+      "component_type": "BranchingNode",
+      "id": "complete_result_branch",
+      "name": "File the review's targets only for a completion that holds",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "ok goes on to gather_draft_review; not-completed goes on to emit_draft_payload without filing review targets, so the review step receives its empty default, as before."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "ok"
+      ],
+      "mapping": {
+        "ok": "ok"
+      }
+    },
+    "gather_draft_review": {
+      "component_type": "ApiNode",
+      "id": "gather_draft_review",
+      "name": "Gather the review's targets",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "artifacts_get",
+        "input": {
+          "artifactId": "{{ draftArtifactId }}",
+          "reviewTargets": "[{\"artifactId\": \"{{ draftArtifactId }}\", \"representationRevisionId\": \"{{ draftRevisionId }}\"}, {\"artifactId\": \"{{ imageArtifactId }}\", \"representationRevisionId\": \"{{ imageRevisionId }}\"}]"
         },
         "agent_run_id": "{{ cinatra_run_id }}",
         "result_input_passthrough": true,
         "result_id_field": "ok"
       },
       "inputs": [
-        {
-          "title": "ideaArtifactId",
-          "type": "string",
-          "default": ""
-        },
         {
           "title": "draftArtifactId",
           "type": "string",
@@ -5178,20 +8151,14 @@
           "title": "reviewTargets",
           "type": "string",
           "default": "[]"
-        },
-        {
-          "title": "ok",
-          "type": "boolean",
-          "default": false
         }
       ],
       "metadata": {
         "cinatra": {
-          "riskClass": "write",
+          "riskClass": "read_only",
           "requiresApproval": false,
-          "publishes": false,
           "packageName": "@cinatra-ai/blog-pipeline-agent",
-          "description": "Two sentences of plan (C) section 6.1 in one call. It completes the reservation into the relation row \u2014 this idea, this draft, keyed by run and idea so a retry completes the same row and never a second \u2014 and it is the projection step of section 8.4: the call echoes its own input back, so the immutable reference the mid-run write returned reaches the review step as the set the marker below names. The set names the post first and its featured image second. The call answers with the completion own ok flag, so a completion that did not land is visible in the run rather than hidden behind the echo; the run does not branch on it here, and an uncompleted reservation lapses on its own."
+          "description": "The projection step of plan (C) section 8.4: it reads the written draft through the host's artifacts_get (an artifact this run cannot see stops the run), and the call echoes its own input back, so the immutable references the mid-run writes returned reach the review step as the set the marker names: the post first, its featured image second. The review gate parses and pins the set itself."
         }
       }
     },
@@ -5731,13 +8698,10 @@
       "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
       "http_method": "POST",
       "data": {
-        "tool": "extension_tool",
+        "tool": "artifacts_get",
         "input": {
-          "name": "stored_ideas",
-          "input": {
-            "op": "review",
-            "reviewTargets": "[{\"artifactId\": \"{{ linkedinArtifactId }}\", \"representationRevisionId\": \"{{ linkedinRevisionId }}\"}]"
-          }
+          "artifactId": "{{ linkedinArtifactId }}",
+          "reviewTargets": "[{\"artifactId\": \"{{ linkedinArtifactId }}\", \"representationRevisionId\": \"{{ linkedinRevisionId }}\"}]"
         },
         "agent_run_id": "{{ cinatra_run_id }}",
         "result_input_passthrough": true,
@@ -5765,20 +8729,14 @@
           "title": "reviewTargets",
           "type": "string",
           "default": "[]"
-        },
-        {
-          "title": "ok",
-          "type": "boolean",
-          "default": false
         }
       ],
       "metadata": {
         "cinatra": {
-          "riskClass": "write",
+          "riskClass": "read_only",
           "requiresApproval": false,
-          "publishes": false,
           "packageName": "@cinatra-ai/blog-pipeline-agent",
-          "description": "The projection step of the LinkedIn post's review: the call files the immutable reference the write before returned, and the host answers with the set it validated, so that set reaches the review step as the input the marker below names. The set names the LinkedIn post alone; the call writes no row and answers with its own ok flag."
+          "description": "The projection step of the LinkedIn post's review: it reads the written LinkedIn post through the host's artifacts_get (an artifact this run cannot see stops the run), and the call echoes its own input back, so the immutable reference the write before returned reaches the review step as the set the marker names. The set names the LinkedIn post alone; the review gate parses and pins it. It writes nothing."
         }
       }
     },

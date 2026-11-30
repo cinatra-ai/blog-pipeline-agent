@@ -6,35 +6,37 @@
  * when the declared list is empty. The run waits at that step, so the message
  * never sends the reader away to start the pipeline again, and the list is read
  * once when the run reaches the step, so the message never promises a new list
- * on reopening it. The sentence the gate returns for an empty offer is the
- * declared message, word for word.
+ * on reopening it. The sentence the flow's offer step answers for an empty offer
+ * (cinatra-ai/cinatra#5107) is the declared message, word for word.
  *
  *   node --test test/idea-step-declaration.test.mjs
  */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
-
-import { extensionTool } from "../cinatra/tools/stored-ideas.mjs";
 
 const BINDING_ID = "@cinatra-ai/blog-pipeline-agent:idea-selection";
 const MAX_PARAMS_JSON_BYTES = 2048;
 
 const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
-/** The sentence the shipped module returns when the organisation holds no idea. */
+const STEPS = JSON.parse(readFileSync(new URL("../cinatra/oas.json", import.meta.url), "utf8")).$referenced_components;
+
+/**
+ * The sentence the offer step answers when the organisation holds no idea: the
+ * walk found nothing, so no read ran and offer_wrap renders its inputs' defaults.
+ */
 async function emptyOfferReason() {
-  const ports = {
-    clock: { now: () => new Date("2026-10-30T00:00:00.000Z") },
-    artifacts: { list: async () => ({ artifacts: [] }), contentRead: async () => ({ text: "" }) },
-    data: { select: async () => ({ rows: [], rowCount: 0 }) },
-  };
-  const offer = await extensionTool({
-    input: { op: "prepare", ideaType: "@cinatra-ai/blog-idea-artifact:blog-idea" },
-    ports,
-  });
-  assert.equal(offer.ok, false);
-  return offer.reason;
+  const defaults = Object.fromEntries(STEPS.offer_wrap.inputs.map((i) => [i.title, i.default]));
+  const text = STEPS.offer_wrap.template.replace(
+    /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\|[^}]*\}\}/g,
+    (_, name) => JSON.stringify(defaults[name]).replace(/`/g, "\\u0060"),
+  );
+  const run = (title) =>
+    JSON.parse(execFileSync("jq", ["-c", STEPS.offer.output_values[title]], { input: text, encoding: "utf8" }));
+  assert.deepEqual(run("ideas"), [], "nothing is offered");
+  return run("reason");
 }
 
 function theBinding() {

@@ -25,7 +25,12 @@ const parts = oas.$referenced_components;
 // a pick that cannot be used ends the run before anything else runs) is no road
 // of the run's work; test/brand-voice-steps.test.mjs holds those roads.
 const BRAND_VOICE_ENDING = "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used";
-const endsAtBrandVoice = (road) => road.some((id) => parts[id]?.metadata?.cinatra?.purpose === BRAND_VOICE_ENDING);
+// A road that ends at a refused idea step (cinatra#5107: a pick or a reservation
+// that cannot be used fails the run through run_refuse) is no road of the run's
+// work either; test/stored-ideas-flow.test.mjs holds those roads.
+const IDEA_ENDING = "plain-language-ending-of-a-refused-idea-step";
+const endsAtBrandVoice = (road) =>
+  road.some((id) => [BRAND_VOICE_ENDING, IDEA_ENDING].includes(parts[id]?.metadata?.cinatra?.purpose));
 
 const IDEA_TYPE = "@cinatra-ai/blog-idea-artifact:blog-idea";
 
@@ -68,28 +73,18 @@ const toolNodes = (tool, op) =>
     return op === undefined || (node.data.input && node.data.input.op === op);
   });
 
-// The stored-ideas gate travels through the host's ONE generic dispatch: the
-// request names `extension_tool`, the dispatch resolves `name` against this
-// pack's own declared tools, and the module's own call lives one level in, under
-// `input.input`. The run's identity stays in the envelope's `agent_run_id` and
-// never reaches the module's input.
-const STORED_IDEAS_DISPATCH_TOOL = "extension_tool";
-const STORED_IDEAS_TOOL_NAME = "stored_ideas";
-/** The module's own input for a stored-ideas step, or null for any other node. */
-const storedIdeasInput = (node) => {
-  const data = node.data;
-  if (!data || data.tool !== STORED_IDEAS_DISPATCH_TOOL) return null;
-  const envelope = data.input;
-  if (!envelope || envelope.name !== STORED_IDEAS_TOOL_NAME) return null;
-  return envelope.input ?? {};
-};
-const storedIdeasNodes = (op) =>
-  ownNodes().filter((id) => {
-    const node = parts[id];
-    if (node.component_type !== "ApiNode") return false;
-    const input = storedIdeasInput(node);
-    return input !== null && (op === undefined || input.op === op);
-  });
+// The stored-ideas gate is the flow's own steps (cinatra#5107): the pack ships no
+// tool module, and each host call is one of the host's generic tools, with the
+// run bound in the envelope's `agent_run_id` and never inside the call's input.
+// test/stored-ideas-flow.test.mjs runs these steps; the cases here pin where they
+// stand in the walk.
+const STORED_IDEAS_HOST_TOOLS = ["extension_data", "artifacts_list", "artifact_content_read", "artifacts_get", "run_refuse"];
+const PREPARE_STEPS = [
+  "release_lapsed_claims", "list_ideas", "read_taken_claims", "read_old_drafted", "read_old_lapsed",
+  "read_old_reserved", "read_idea_texts", "read_idea_texts_again",
+];
+const RESERVE_STEPS = ["reserve_write", "reserve_pick_refuse", "reserve_write_refuse"];
+const COMPLETE_STEPS = ["complete_write", "complete_retry_read", "gather_draft_review"];
 const edgeInto = (node, input) =>
   oas.data_flow_connections.find(
     (e) => e.destination_node.$component_ref === node && e.destination_input === input,
@@ -99,64 +94,28 @@ const edgeInto = (node, input) =>
 // 1. "A list of the organisation's blog ideas no draft has used." (6.1 step 2)
 // ---------------------------------------------------------------------------
 
-test("the three stored-ideas steps call the host's generic dispatch by the name this pack declares", () => {
-  // The tool of the host's own the three steps used to call is gone: what the
-  // host admits is ONE generic dispatch, and the name it runs is resolved against
-  // THIS pack's own declaration. So each step names `extension_tool`, asks for
-  // the declared name, and carries its own call one level in — and the run's
-  // identity stays in the envelope, never inside the module's input, which the
-  // dispatch refuses rather than quietly strips.
-  const declared = (manifest.cinatra.tools ?? []).map((t) => t.name);
-  assert.ok(
-    declared.includes(STORED_IDEAS_TOOL_NAME),
-    "the pack declares the name its own steps ask the dispatch for",
-  );
-  const expected = {
-    prepare: ["ideaType", "op"],
-    reserve: ["ideaType", "offered", "op", "pick"],
-    complete: ["draftArtifactId", "ideaArtifactId", "ideaType", "op", "reviewTargets"],
-  };
-  for (const [op, fields] of Object.entries(expected)) {
-    const found = storedIdeasNodes(op);
-    assert.equal(found.length, 1, `exactly one step runs the gate's "${op}"`);
-    const data = parts[found[0]].data;
-    assert.equal(data.tool, STORED_IDEAS_DISPATCH_TOOL, `"${op}" calls the generic dispatch`);
-    assert.equal(data.input.name, STORED_IDEAS_TOOL_NAME, `"${op}" asks for the declared name`);
-    assert.deepEqual(
-      Object.keys(data.input).sort(),
-      ["input", "name"],
-      `the "${op}" dispatch envelope carries the name and the module's own input, nothing else`,
-    );
-    const moduleInput = data.input.input;
-    assert.deepEqual(Object.keys(moduleInput).sort(), fields, `the "${op}" call's own input`);
+test("the stored-ideas steps call only the host's generic tools, with the run in the envelope", () => {
+  assert.equal(manifest.cinatra.tools, undefined, "the pack declares no tool module of its own");
+  assert.ok(!JSON.stringify(oas).includes("extension_tool"), "no step calls a pack module");
+  for (const id of [...PREPARE_STEPS, ...RESERVE_STEPS, ...COMPLETE_STEPS, "gather_linkedin_review"]) {
+    const data = parts[id]?.data;
+    assert.ok(data, `${id} is a host call`);
+    assert.ok(STORED_IDEAS_HOST_TOOLS.includes(data.tool), `${id} calls a generic host tool (${data.tool})`);
     for (const identity of ["agent_run_id", "cinatra_agent_run_id", "cinatra_run_id"]) {
-      assert.ok(
-        !(identity in moduleInput),
-        `the run's identity stays in the envelope — "${op}" must not carry ${identity} inward`,
-      );
+      assert.ok(!JSON.stringify(data.input).includes(identity), `${id} carries no run identity inward`);
     }
-    assert.equal(
-      data.agent_run_id,
-      "{{ cinatra_run_id }}",
-      `the "${op}" step still binds the run in the passthrough envelope`,
-    );
+    assert.equal(data.agent_run_id, "{{ cinatra_run_id }}", `${id} binds the run in the passthrough envelope`);
   }
 });
 
-test("a preparation step reads the organisation's stored ideas in front of the gate", () => {
-  const prepare = storedIdeasNodes("prepare");
-  assert.equal(prepare.length, 1, "exactly one preparation step lists the stored ideas");
-  const node = parts[prepare[0]];
-  assert.equal(
-    storedIdeasInput(node).ideaType,
-    IDEA_TYPE,
-    "the preparation step names the idea type the pipeline declares as a dependency",
-  );
-  assert.ok(at(prepare[0]) < at("idea_selection_gate"), "it runs before the gate");
+test("the preparation steps read the organisation's stored ideas in front of the gate", () => {
+  assert.deepEqual(parts.list_ideas.data.input.types, [IDEA_TYPE], "the walk lists the declared idea type only");
+  assert.equal(parts.read_idea_texts.data.input.objectType, IDEA_TYPE, "the texts are read bound to that type");
+  assert.equal(parts.read_idea_texts_again.data.input.objectType, IDEA_TYPE);
+  for (const id of PREPARE_STEPS) assert.ok(at(id) < at("idea_selection_gate"), `${id} runs before the gate`);
 });
 
 test("the gate offers that list, not a free-text field and not an in-run batch", () => {
-  const prepare = storedIdeasNodes("prepare")[0];
   const gate = parts.idea_selection_gate;
   const declared = (gate.inputs ?? []).map((i) => i.title);
   assert.ok(declared.includes("ideas"), "the gate declares the offered ideas as a render input");
@@ -164,11 +123,7 @@ test("the gate offers that list, not a free-text field and not an in-run batch",
   for (const name of ["ideas", "reason"]) {
     const edge = edgeInto("idea_selection_gate", name);
     assert.ok(edge, `${name} must be edge-sourced into the gate`);
-    assert.equal(
-      edge.source_node.$component_ref,
-      prepare,
-      `${name} must come from the preparation step`,
-    );
+    assert.equal(edge.source_node.$component_ref, "offer", `${name} must come from the offer step`);
   }
   assert.ok(
     !ownNodes().some((id) => (parts[id].metadata?.cinatra?.packageName ?? "") === "@cinatra-ai/blog-idea-generator-agent"),
@@ -213,25 +168,25 @@ test("nothing saves a selected idea any more", () => {
 });
 
 test("the pick is reserved, and the reserved idea's own words are what the draft is written from", () => {
-  const reserve = storedIdeasNodes("reserve");
-  assert.equal(reserve.length, 1, "exactly one step takes the picked idea");
-  const node = parts[reserve[0]];
-  assert.ok(at("idea_selection_gate") < at(reserve[0]), "it runs after the pick");
+  assert.ok(at("idea_selection_gate") < at("reserve_pick") && at("reserve_pick") < at("reserve_write"), "it runs after the pick");
   assert.equal(
-    edgeInto(reserve[0], "selectedIdeaJson").source_node.$component_ref,
+    edgeInto("reserve_pick_wrap", "selectedIdeaJson").source_node.$component_ref,
     "idea_selection_gate",
     "the pick it validates is the one the person made",
   );
   const draftIdea = edgeInto("draft_flow", "idea");
-  assert.equal(draftIdea.source_node.$component_ref, reserve[0]);
+  assert.equal(draftIdea.source_node.$component_ref, "reserve_pick");
   assert.equal(draftIdea.source_output, "idea");
   // Fail closed: a refused pick — an empty list, or an idea another run just
-  // took — leaves these outputs unanswered, and a step output with no default
-  // ends the run instead of drafting an idea nobody chose.
-  for (const name of ["idea", "ideaArtifactId", "ideaRevisionId"]) {
-    const out = node.outputs.find((o) => o.title === name);
-    assert.ok(out, `the reservation returns ${name}`);
-    assert.ok(!("default" in out), `${name} carries no default that would paper over a refusal`);
+  // took — never reaches the draft writer: the write is reached only on a checked
+  // pick, the writer only on a written reservation, and every other verdict fails
+  // the run through run_refuse.
+  const into = (id) =>
+    oas.control_flow_connections.filter((e) => e.to_node.$component_ref === id).map((e) => [e.from_node.$component_ref, e.from_branch]);
+  assert.deepEqual(into("reserve_write"), [["reserve_pick_branch", "ok"]]);
+  assert.deepEqual(into("draft_flow"), [["reserve_outcome_branch", "ok"]]);
+  for (const id of ["reserve_pick", "reserve_outcome"]) {
+    assert.equal(parts[id].outputs.find((o) => o.title === "verdict").default, "", `${id}: a program error is no ok`);
   }
 });
 
@@ -262,13 +217,14 @@ test("the draft is written while the run is still going, as a blog-post artifact
 });
 
 test("the relation row says which idea this draft came from", () => {
-  const complete = storedIdeasNodes("complete");
-  assert.equal(complete.length, 1);
-  const node = parts[complete[0]];
   const write = toolNodes("artifact_materialize")[0];
-  assert.ok(at(write) < at(complete[0]));
-  assert.equal(edgeInto(complete[0], "draftArtifactId").source_node.$component_ref, write);
-  assert.equal(edgeInto(complete[0], "ideaArtifactId").source_node.$component_ref, storedIdeasNodes("reserve")[0]);
+  assert.ok(at(write) < at("complete_write"));
+  for (const id of ["complete_check_wrap", "complete_write"]) {
+    assert.equal(edgeInto(id, "draftArtifactId").source_node.$component_ref, write);
+    assert.equal(edgeInto(id, "ideaArtifactId").source_node.$component_ref, "reserve_pick");
+  }
+  assert.equal(parts.complete_write.data.input.set.draft_artifact_id, "{{ draftArtifactId }}");
+  assert.equal(parts.complete_write.data.input.where.idea_artifact_id, "{{ ideaArtifactId }}");
 });
 
 // ---------------------------------------------------------------------------
@@ -288,7 +244,7 @@ test("the review step carries the marker, and the marker names an input the run 
   const projection = parts[edge.source_node.$component_ref];
   assert.equal(projection.component_type, "ApiNode");
   assert.equal(projection.data.result_input_passthrough, true);
-  const targets = JSON.stringify(storedIdeasInput(projection)[named]);
+  const targets = JSON.stringify(projection.data.input[named]);
   assert.match(targets, /artifactId/);
   assert.match(targets, /representationRevisionId/);
 });
@@ -376,12 +332,12 @@ test("the run parks for the brand-voice pick before any draft is written", () =>
   assert.deepEqual(after("start"), ["brand_voice_wrap"], "the brand voice's check is the start's only successor");
   const into = (id) =>
     oas.control_flow_connections.filter((e) => e.to_node.$component_ref === id).map((e) => [e.from_node.$component_ref, e.from_branch]);
-  assert.deepEqual(into("prepare_ideas"), [["brand_voice_text_branch", "text"]], "the stored ideas come only after a usable brand voice");
+  assert.deepEqual(into("release_lapsed_claims"), [["brand_voice_text_branch", "text"]], "the stored ideas come only after a usable brand voice");
   assert.ok(
     (parts.brand_voice_wrap.inputs ?? []).some((i) => i.title === "brandVoiceContextSlotBindings"),
     "the start's successor is the step that takes the pick",
   );
-  assert.ok(at("read_brand_voice") < at("prepare_ideas") && at("prepare_ideas") < at("draft_flow"));
+  assert.ok(at("read_brand_voice") < at("release_lapsed_claims") && at("release_lapsed_claims") < at("draft_flow"));
   assert.ok(at("draft_flow") < at("write_draft"));
 });
 
@@ -463,7 +419,9 @@ test("the person sets how many ideas, and never how many pictures", () => {
 // The table the reservation lives in — the pipeline's own, declared by name.
 // ---------------------------------------------------------------------------
 
-test("the pipeline declares the idea-to-draft relation table it writes", () => {
+// cinatra#5107: idea_drafts is the older relation; the flow only READS it, so an
+// installation of an earlier version keeps its drafted ideas off the list.
+test("the pipeline still declares the older idea-to-draft relation table it reads", () => {
   const tables = manifest.cinatra.declaredTables ?? [];
   const relation = tables.find((t) => t.name === "idea_drafts");
   assert.ok(relation, "the extension-data tool operates only on a declared table");
@@ -512,51 +470,46 @@ test("a person offered nothing can still leave the gate, and the run ends with t
   );
   const out = parts.idea_selection_gate.outputs.find((o) => o.title === "selectedIdeaJson");
   assert.equal(out.default, "", "an unanswered pick leaves the gate as an empty pick");
-  // ...and the step that follows refuses it by name rather than drafting.
-  const reserve = storedIdeasNodes("reserve")[0];
-  const reason = parts[reserve].outputs.find((o) => o.title === "reason");
-  assert.ok(reason, "the refusal carries its own sentence");
-  assert.equal(reason.default, "");
+  // ...and the step that follows refuses it by name rather than drafting: its
+  // check answers a sentence, and the refusal branch fails the run with it.
+  const sentence = parts.reserve_pick.outputs.find((o) => o.title === "sentence");
+  assert.ok(sentence, "the refusal carries its own sentence");
+  assert.equal(edgeInto("reserve_pick_refuse", "sentence").source_node.$component_ref, "reserve_pick");
+  assert.equal(parts.reserve_pick_refuse.data.tool, "run_refuse");
 });
 
 test("the pick is validated against the very list the person was shown", () => {
-  // resolveIdeaPick matches the pick against `offered` and fails closed when the
+  // The check matches the pick against the offered list and fails closed when the
   // list is empty or does not hold the pick. Feeding it a DIFFERENT list than
   // the gate drew would silently refuse every honest pick.
-  const reserve = storedIdeasNodes("reserve")[0];
-  const offered = storedIdeasInput(parts[reserve]).offered;
-  assert.equal(
-    typeof offered,
-    "string",
-    "the request carries the offered list as one JSON-rendering template",
-  );
-  // The template may carry the comment sentinel that keeps a filtered name
-  // visible to the runtime's input inference; it renders to nothing, so strip
-  // the comments before pinning what the step actually sends.
-  const rendered = offered.replace(/\{#[^#]*#\}/g, "");
   assert.match(
-    rendered,
-    /^\{\{\s*ideas\s*\|\s*tojson\s*\}\}$/,
-    "and it renders the node's own `ideas` input as JSON text, never a title list",
+    parts.reserve_pick_wrap.template,
+    /"ideas": \{\{\s*ideas\s*\|\s*tojson/,
+    "the check renders the node's own `ideas` input as JSON text, never a title list",
   );
   const shown = edgeInto("idea_selection_gate", "ideas");
-  const validated = edgeInto(reserve, "ideas");
+  const validated = edgeInto("reserve_pick_wrap", "ideas");
   assert.equal(shown.source_node.$component_ref, validated.source_node.$component_ref);
   assert.equal(shown.source_output, validated.source_output);
 });
 
-test("the completion answers with its own ok, so a relation that never landed is visible", () => {
-  // The projection rides the call's input echo. The echo REPLACES the tool's own
-  // result, so without this the run cannot tell a completed relation from a
-  // failed one and reviews a draft whose idea was never marked used.
-  const complete = storedIdeasNodes("complete")[0];
-  const data = parts[complete].data;
+test("the completion is read back, so a relation that never landed is visible", () => {
+  // The completion is one compare-and-set; its count, or the read of a row this
+  // run already completed with the same draft, decides whether the review's set
+  // is gathered. No answer is not a completion.
+  assert.equal(parts.complete_write.outputs.find((o) => o.title === "updated").default, 0);
+  assert.equal(parts.complete_result.outputs.find((o) => o.title === "verdict").default, "");
+  const into = (id) =>
+    oas.control_flow_connections.filter((e) => e.to_node.$component_ref === id).map((e) => [e.from_node.$component_ref, e.from_branch]);
+  assert.deepEqual(into("gather_draft_review"), [["complete_result_branch", "ok"]]);
+  const data = parts.gather_draft_review.data;
   assert.equal(data.result_input_passthrough, true);
-  assert.equal(data.result_id_field, "ok", "the echo carries the call's own ok through");
-  const ok = parts[complete].outputs.find((o) => o.title === "ok");
-  assert.ok(ok, "and the step declares it");
-  assert.equal(ok.type, "boolean");
-  assert.equal(ok.default, false, "no answer is not a completion");
+  assert.equal(data.result_id_field, "ok");
+  assert.equal(
+    parts.draft_review_gate.inputs.find((i) => i.title === "reviewTargets").default,
+    "[]",
+    "a relation that did not land files an empty set, as before",
+  );
 });
 
 test("the review's target set is the run's own reference, in the shape the review core parses", () => {
@@ -564,7 +517,8 @@ test("the review's target set is the run's own reference, in the shape the revie
   const named = gate.metadata.cinatra.artifactReview.targetsInput;
   const edge = edgeInto("draft_review_gate", named);
   const projection = edge.source_node.$component_ref;
-  const template = storedIdeasInput(parts[projection])[named];
+  assert.equal(projection, "gather_draft_review");
+  const template = parts[projection].data.input[named];
   assert.equal(typeof template, "string", "one JSON array string, which is what is parsed");
   // Render it the way the run does, then PARSE it — a regex over field names
   // would pass on a set that is not valid JSON at all.
@@ -638,9 +592,11 @@ test("every road from the start to the end passes the four pauses, in the walk's
     assert.ok(seen[1] < seen[2], "the draft is reviewed before the LinkedIn post is approved");
     // the preparation, the write and the picture are on every road too, and in order
     for (const [before, after] of [
-      ["prepare_ideas", "idea_selection_gate"],
-      ["reserve_idea", "draft_flow"],
-      ["reserve_idea", "write_draft"],
+      ["release_lapsed_claims", "idea_selection_gate"],
+      ["offer", "idea_selection_gate"],
+      ["reserve_write", "draft_flow"],
+      ["reserve_write", "write_draft"],
+      ["write_draft", "complete_check"],
       ["write_draft", "image_flow"],
       ["image_flow", "draft_review_gate"],
     ]) {
@@ -665,7 +621,7 @@ test("the picture is filed, and the review's set names it after the post", () =>
   assert.ok(record, "the filing step reads the picture's record");
   assert.equal(record.source_node.$component_ref, "image_flow");
   assert.equal(record.source_output, "image");
-  const projection = storedIdeasNodes("complete")[0];
+  const projection = "gather_draft_review";
   const feeding = oas.data_flow_connections.filter(
     (e) => e.destination_node.$component_ref === projection,
   );
@@ -679,4 +635,32 @@ test("the picture is filed, and the review's set names it after the post", () =>
     ),
     "and so does its revision",
   );
+});
+
+
+test("claims keep one active idea across reserved and drafted without changing legacy data", () => {
+  const claim = manifest.cinatra.declaredTables.find((table) => table.name === "idea_claims");
+  assert.ok(claim);
+  assert.equal(claim.organizationColumn, "org_id");
+  assert.equal(claim.runColumn, "run_id");
+  const id = claim.columns.find((column) => column.name === "claim_id");
+  assert.equal(id.type, "uuid");
+  assert.equal(id.primaryKey, true);
+  assert.equal(id.default, "gen_random_uuid()");
+  const key = claim.columns.find((column) => column.name === "active_idea_key");
+  assert.ok(!key.notNull, "released history permits multiple null keys");
+  assert.deepEqual(claim.indexes.find((index) => index.unique).columns, ["org_id", "active_idea_key"]);
+  assert.equal(manifest.cinatra.migrationsDir, undefined, "the pack ships no migration (cinatra#5107)");
+  assert.ok(manifest.files.includes("cinatra"));
+});
+
+test("the DB claim identity travels from reservation to this completion", () => {
+  for (const id of ["complete_check_wrap", "complete_write", "complete_retry_read"]) {
+    const edge = edgeInto(id, "claimId");
+    assert.equal(edge.source_node.$component_ref, "reserve_outcome");
+    assert.equal(edge.source_output, "claimId");
+  }
+  assert.ok(parts.reserve_outcome.outputs.some((field) => field.title === "claimId" && field.type === "string"));
+  assert.equal(parts.complete_write.data.input.where.claim_id, "{{ claimId }}");
+  assert.equal(parts.complete_retry_read.data.input.where.claim_id, "{{ claimId }}");
 });
