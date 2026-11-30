@@ -23,6 +23,12 @@ const oas = JSON.parse(readFileSync(join(root, "cinatra", "oas.json"), "utf8"));
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const parts = oas.$referenced_components;
 
+// A road that ends at one of the brand voice's closing sentences (cinatra#5107:
+// a pick that cannot be used ends the run before anything else runs) is no road
+// of the run's work; test/brand-voice-steps.test.mjs holds those roads.
+const BRAND_VOICE_ENDING = "plain-language-ending-of-a-brand-voice-pick-that-cannot-be-used";
+const endsAtBrandVoice = (road) => road.some((id) => parts[id]?.metadata?.cinatra?.purpose === BRAND_VOICE_ENDING);
+
 const PASSTHROUGH_URL = "{{CINATRA_BASE_URL}}/api/agents/passthrough";
 const IMAGE_TOOL = "artifact_image_generate";
 const POST = {
@@ -89,7 +95,7 @@ function roads() {
     for (const to of next.get(id) ?? []) walk(to, here);
   };
   walk(oas.start_node.$component_ref, []);
-  return found;
+  return found.filter((road) => !endsAtBrandVoice(road));
 }
 
 /** A template with its comment sentinels removed: what the step really sends. */
