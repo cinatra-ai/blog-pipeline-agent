@@ -17,7 +17,9 @@
 //             every refusal fails the run through run_refuse with its sentence
 //   complete: complete_check -> complete_write (ONE compare-and-set on the
 //             claim, this run, the idea and a live expiry) -> complete_retry_read
-//             -> complete_result -> gather_draft_review (artifacts_get, echo)
+//             -> complete_result -> gather_draft_review (artifacts_get, echo; on
+//             every road, so a written draft is reviewed whether or not the
+//             relation landed, as the module filed it)
 //   review:   gather_linkedin_review (artifacts_get, echo)
 //
 // The cases run the steps as the runtime wires them: they follow the control and
@@ -496,7 +498,7 @@ function complete(h, { claimId, ideaArtifactId, draftArtifactId = "draft-one", d
     const gate = refs.draft_review_gate.inputs.find((i) => i.title === "reviewTargets");
     return r.produced.get("gather_draft_review.reviewTargets") ?? gate.default;
   })();
-  return { ok: r.visited.includes("gather_draft_review"), reviewTargets: inputs, visited: r.visited };
+  return { ok: r.produced.get("complete_result.verdict") === "ok", reviewTargets: inputs, visited: r.visited };
 }
 
 // Fixtures.
@@ -884,24 +886,37 @@ describe("complete", () => {
     assert.equal(h.tables.idea_claims.length, 1);
   });
 
-  test("a different-draft retry keeps the original draft and files nothing", () => {
+  // The written draft and its picture are reviewed whether or not the relation
+  // landed, as the module filed them: a written draft is never lost, and the
+  // person reviewing decides.
+  const bothFiled = (r, draft = "draft-one") => assert.deepEqual(JSON.parse(r.reviewTargets), [
+    { artifactId: draft, representationRevisionId: "draft-rev" },
+    { artifactId: "image-one", representationRevisionId: "image-rev" },
+  ]);
+
+  test("a different-draft retry keeps the original draft, and the new draft is still reviewed", () => {
     const h = host({ known, tables: { idea_claims: [reservedFor()] } });
     complete(h, call);
     const other = complete(h, { ...call, draftArtifactId: "draft-other" });
     assert.equal(other.ok, false);
-    assert.equal(other.reviewTargets, "[]", "the review step receives its empty default, as before");
+    bothFiled(other, "draft-other");
     assert.equal(h.tables.idea_claims[0].draft_artifact_id, "draft-one");
   });
 
   test("a missing or malformed claim, idea or draft never reaches the database", () => {
     for (const bad of [{ claimId: "" }, { claimId: "not-a-uuid" }, { claimId: `${call.claimId}\n` },
-      { claimId: `x${call.claimId}` }, { ideaArtifactId: "  " }, { draftArtifactId: "" }]) {
+      { claimId: `x${call.claimId}` }, { ideaArtifactId: "  " }]) {
       const h = host({ known, tables: { idea_claims: [reservedFor()] } });
       const r = complete(h, { ...call, ...bad });
       assert.equal(r.ok, false);
-      assert.equal(h.calls.length, 0, JSON.stringify(bad));
-      assert.equal(r.reviewTargets, "[]");
+      assert.equal(dataCalls(h).length, 0, JSON.stringify(bad));
+      assert.ok(!r.visited.includes("complete_write"));
+      bothFiled(r);
     }
+    // A blank draft is no draft to review: the read of it stops the run.
+    const h = host({ known, tables: { idea_claims: [reservedFor()] } });
+    assert.throws(() => complete(h, { ...call, draftArtifactId: "" }), /artifacts_get/);
+    assert.equal(dataCalls(h).length, 0);
   });
 
   test("a sibling run's claim, a released claim and a lapsed claim are never completed", () => {
@@ -911,7 +926,7 @@ describe("complete", () => {
       const r = complete(h, call);
       assert.equal(r.ok, false, JSON.stringify(extra));
       assert.equal(h.tables.idea_claims[0].state, extra.state ?? "reserved");
-      assert.equal(r.reviewTargets, "[]");
+      bothFiled(r);
     }
   });
 
@@ -961,7 +976,9 @@ describe("the graph and the manifest", () => {
     assert.deepEqual(into("reserve_write"), [["reserve_pick_branch", "ok"]]);
     assert.deepEqual(into("complete_write"), [["complete_check_branch", "write"]]);
     assert.deepEqual(into("draft_flow"), [["reserve_outcome_branch", "ok"]]);
-    assert.deepEqual(into("gather_draft_review"), [["complete_result_branch", "ok"]]);
+    assert.deepEqual(into("gather_draft_review").sort(), [
+      ["complete_check_branch", "default"], ["complete_result_branch", "default"], ["complete_result_branch", "ok"],
+    ], "the review's set is gathered on every road out of the completion");
     const writes = apiNodes.filter((n) => n.data?.tool === "extension_data" && n.data.input.operation !== "select").map((n) => n.id);
     assert.deepEqual(writes.sort(), ["complete_write", "release_lapsed_claims", "reserve_write"]);
     for (const n of apiNodes.filter((x) => x.data?.tool === "extension_data")) {

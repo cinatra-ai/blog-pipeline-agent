@@ -1029,13 +1029,13 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "complete_check_branch.default->emit_draft_payload",
+      "name": "complete_check_branch.default->gather_draft_review",
       "from_node": {
         "$component_ref": "complete_check_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "emit_draft_payload"
+        "$component_ref": "gather_draft_review"
       }
     },
     {
@@ -1091,13 +1091,13 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "complete_result_branch.default->emit_draft_payload",
+      "name": "complete_result_branch.default->gather_draft_review",
       "from_node": {
         "$component_ref": "complete_result_branch"
       },
       "from_branch": "default",
       "to_node": {
-        "$component_ref": "emit_draft_payload"
+        "$component_ref": "gather_draft_review"
       }
     },
     {
@@ -7843,7 +7843,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "write goes on to complete_write; skip goes on to emit_draft_payload without completing anything and without filing review targets, so the review step receives its empty default and an uncompleted reservation lapses on its own."
+          "description": "write goes on to complete_write; skip goes on to gather_draft_review without completing anything, so a malformed claim never reaches the database while the written draft and its picture are still reviewed, as the module filed them; an uncompleted reservation lapses on its own."
         }
       },
       "inputs": [
@@ -8085,7 +8085,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "ok goes on to gather_draft_review; not-completed goes on to emit_draft_payload without filing review targets, so the review step receives its empty default, as before."
+          "description": "ok and not-completed both go on to gather_draft_review: the written draft and its picture are reviewed whether or not the relation landed, as the module filed them, so a written draft is never lost and the person reviewing decides."
         }
       },
       "inputs": [
@@ -8158,7 +8158,7 @@
           "riskClass": "read_only",
           "requiresApproval": false,
           "packageName": "@cinatra-ai/blog-pipeline-agent",
-          "description": "The projection step of plan (C) section 8.4: it reads the written draft through the host's artifacts_get (an artifact this run cannot see stops the run), and the call echoes its own input back, so the immutable references the mid-run writes returned reach the review step as the set the marker names: the post first, its featured image second. The review gate parses and pins the set itself."
+          "description": "The projection step of plan (C) section 8.4: it reads the written draft through the host's artifacts_get (an artifact this run cannot see stops the run), and the call echoes its own input back, so the immutable references the mid-run writes returned reach the review step as the set the marker names: the post first, its featured image second. The review gate parses and pins the set itself. It runs on every road out of the completion, whether or not the relation landed."
         }
       }
     },

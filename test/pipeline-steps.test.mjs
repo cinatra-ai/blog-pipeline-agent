@@ -493,23 +493,22 @@ test("the pick is validated against the very list the person was shown", () => {
   assert.equal(shown.source_output, validated.source_output);
 });
 
-test("the completion is read back, so a relation that never landed is visible", () => {
+test("the completion is read back, and the written draft is reviewed whether or not it landed", () => {
   // The completion is one compare-and-set; its count, or the read of a row this
-  // run already completed with the same draft, decides whether the review's set
-  // is gathered. No answer is not a completion.
+  // run already completed with the same draft, is its verdict. No answer is not a
+  // completion. The review's set is gathered on every road, as the module filed
+  // it: a written draft is never lost, and the person reviewing decides.
   assert.equal(parts.complete_write.outputs.find((o) => o.title === "updated").default, 0);
   assert.equal(parts.complete_result.outputs.find((o) => o.title === "verdict").default, "");
   const into = (id) =>
     oas.control_flow_connections.filter((e) => e.to_node.$component_ref === id).map((e) => [e.from_node.$component_ref, e.from_branch]);
-  assert.deepEqual(into("gather_draft_review"), [["complete_result_branch", "ok"]]);
+  assert.deepEqual(into("gather_draft_review").sort(), [
+    ["complete_check_branch", "default"], ["complete_result_branch", "default"], ["complete_result_branch", "ok"],
+  ]);
+  assert.deepEqual(into("emit_draft_payload"), [["gather_draft_review", undefined]], "no road skips the review's set");
   const data = parts.gather_draft_review.data;
   assert.equal(data.result_input_passthrough, true);
   assert.equal(data.result_id_field, "ok");
-  assert.equal(
-    parts.draft_review_gate.inputs.find((i) => i.title === "reviewTargets").default,
-    "[]",
-    "a relation that did not land files an empty set, as before",
-  );
 });
 
 test("the review's target set is the run's own reference, in the shape the review core parses", () => {
