@@ -12,7 +12,7 @@ Turns one blog idea your organisation already holds into a finished post with it
 
 **Review:** the run pauses four times — to pick one stored brand voice (none is preselected; a PDF one stops the run), to pick an idea, to review what the run made, and to approve the LinkedIn post. The middle pause names the revisions the run minted, so the review opens on exactly those, one per thing, and the run waits until the last is decided. This flow owns the pause, not the decision.
 
-**Troubleshooting:** a run stopping at the idea step with a sentence instead of a list has no idea left to draft — every stored idea has a draft or is reserved; generate new ideas and start again. A run sitting at the review is waiting: decide the review card, then continue.
+**Troubleshooting:** a run ending before the idea step with a sentence has no idea left to draft — every stored idea has a draft or is reserved; generate new ideas and start again. A run sitting at the review is waiting: decide the review card, then continue.
 
 ## Works with
 

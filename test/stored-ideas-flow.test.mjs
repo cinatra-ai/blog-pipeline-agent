@@ -57,8 +57,7 @@ const IDEA_TAKEN_REASON =
   "That blog idea was just taken by another run. The list has been refreshed — pick another one.";
 const EMPTY_LIST_REASON =
   "There is no blog idea left to draft: every stored idea already has a draft or is reserved by " +
-  "another run. This list was read when the run reached this step, and it does not change while the " +
-  "run waits here. Generate new ideas; the next run of this pipeline offers them.";
+  "another run, so this run ends here. Generate new ideas; the next run of this pipeline offers them.";
 const NO_LIST_REASON =
   "The idea gate has no offered list to validate a pick against, so no idea can be taken. " +
   "The run stops rather than drafting an idea nobody chose.";
@@ -467,6 +466,11 @@ function trace(h, from, stops, given = {}) {
 // The four operations, each as the stretch of the flow that replaced it.
 function prepare(h) {
   const r = trace(h, "release_lapsed_claims", ["emit_ideas_payload"]);
+  // An empty offer ends the run in front of the idea step, with the offer's sentence.
+  if (r.stop === "refused") {
+    assert.equal(r.sentence, r.produced.get("offer.reason"), "the run ends with the offer's own sentence");
+    return { ideas: r.produced.get("offer.ideas"), reason: r.sentence, visited: r.visited, produced: r.produced, ended: true };
+  }
   return { ideas: r.valueAt("ideas"), reason: r.produced.get("offer.reason"), visited: r.visited, produced: r.produced };
 }
 function reserve(h, ideas, pick) {
@@ -509,8 +513,16 @@ const IDEA_B = { artifactId: "idea-b", latestRepresentationRevisionId: "rev-b",
 const summary = (i) => ({ artifactId: i.artifactId, latestRepresentationRevisionId: i.latestRepresentationRevisionId,
   objectType: IDEA_TYPE, title: "listing title, not used" });
 const store = (...ideas) => Object.fromEntries(ideas.map((i) => [i.artifactId, { revision: i.latestRepresentationRevisionId, text: i.text }]));
-const offeredOf = (i) => ({ artifactId: i.artifactId, representationRevisionId: i.latestRepresentationRevisionId,
-  text: i.text, title: i.text.split(/\r?\n/, 1)[0].trim().replace(/^title\s*:\s*/i, "").trim() });
+// As the idea step's choice draws it (cinatra#5851): the row id, the title, and the rest of the text on one line.
+const offeredOf = (i) => {
+  const rest = i.text.split(/\r?\n/).slice(1).join(" ").trim();
+  return {
+    id: `${i.artifactId} ${i.latestRepresentationRevisionId}`,
+    artifactId: i.artifactId, representationRevisionId: i.latestRepresentationRevisionId,
+    text: i.text, title: i.text.split(/\r?\n/, 1)[0].trim().replace(/^title\s*:\s*/i, "").trim(),
+    ...(rest === "" ? {} : { detail: rest }),
+  };
+};
 const world = (ideas, extra = {}) => host({ listing: ideas.map(summary), contents: store(...ideas), ...extra });
 const claim = (idea, extra = {}) => ({
   claim_id: randomUUID(), idea_artifact_id: idea, active_idea_key: idea, idea_revision_id: "rev",
@@ -561,9 +573,10 @@ describe("prepare", () => {
 
   test("an organisation with no idea gets the stated reason, and nothing more is read", () => {
     const h = world([]);
-    const { ideas, reason } = prepare(h);
+    const { ideas, reason, ended } = prepare(h);
     assert.deepEqual(ideas, []);
     assert.equal(reason, EMPTY_LIST_REASON);
+    assert.equal(ended, true, "the run ends in front of the idea step, never parks at a choice with nothing to pick");
     assert.equal(dataCalls(h, "select").length, 0);
     assert.equal(reads(h).length, 0);
   });
@@ -765,6 +778,19 @@ describe("the texts: two batch reads at most, never an idea without its text", (
 describe("reserve", () => {
   const offered = [offeredOf(IDEA_A), offeredOf(IDEA_B)];
   const pickB = { artifactId: "idea-b", representationRevisionId: "rev-b" };
+
+  test("takes the idea the choice's answer names by its row, and refuses a row that was not offered or two picks", () => {
+    // What the host sends for the idea step's choice (cinatra#5851): the picked rows' ids and titles.
+    const chosen = (...ids) => ({ selected: ids.map((id) => ({ id, title: "as drawn" })) });
+    const h = world([IDEA_A, IDEA_B]);
+    const r = reserve(h, offered, chosen("idea-b rev-b"));
+    assert.equal(r.ideaArtifactId, "idea-b");
+    assert.equal(r.ideaRevisionId, "rev-b");
+    assert.equal(r.idea, IDEA_B.text);
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen("idea-b rev-x")).reason, notOfferedReason("idea-b rev-x", 2));
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen("idea-a rev-a", "idea-b rev-b")).reason, NOTHING_PICKED_REASON);
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen()).reason, NOTHING_PICKED_REASON);
+  });
 
   test("takes the picked idea for this run; the host stamps the organisation and the run and generates the claim", () => {
     const h = world([IDEA_A, IDEA_B]);
@@ -974,6 +1000,7 @@ describe("the graph and the manifest", () => {
   test("only the designed paths reach the writes", () => {
     assert.deepEqual(into("release_lapsed_claims"), [["brand_voice_text_branch", "text"]]);
     assert.deepEqual(into("reserve_write"), [["reserve_pick_branch", "ok"]]);
+    assert.deepEqual(into("emit_ideas_payload"), [["offer_branch", "some"]], "the idea step is reached only with an idea on offer");
     assert.deepEqual(into("complete_write"), [["complete_check_branch", "write"]]);
     assert.deepEqual(into("draft_flow"), [["reserve_outcome_branch", "ok"]]);
     assert.deepEqual(into("gather_draft_review").sort(), [
@@ -988,7 +1015,7 @@ describe("the graph and the manifest", () => {
   });
 
   test("every refusal branch fails the run through run_refuse with the check's sentence", () => {
-    for (const [branchId, refuse, source] of [["reserve_pick_branch", "reserve_pick_refuse", "reserve_pick"],
+    for (const [branchId, refuse, source] of [["offer_branch", "offer_refuse", "offer"], ["reserve_pick_branch", "reserve_pick_refuse", "reserve_pick"],
       ["reserve_outcome_branch", "reserve_write_refuse", "reserve_outcome"]]) {
       assert.deepEqual(into(refuse), [[branchId, "default"]]);
       assert.equal(refs[refuse].data.tool, "run_refuse");
