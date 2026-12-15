@@ -5,7 +5,7 @@ project's merged pull request and release-tag history.
 
 ## v0.2.9 — unreleased
 
-- feat: the idea step is a choice of one stored idea that Cinatra draws (`metadata.cinatra.choice`, cinatra-ai/cinatra#5851); the pack's own screen for it, its field-renderer binding and its React peer are removed. Each offered idea is a row with its title and the start of its text. With no idea left the run ends in front of the step with the plain reason, instead of showing an empty list
+- feat: the idea step is a choice of one stored idea that Cinatra draws (`metadata.cinatra.choice`); the pack's own screen for it, its field-renderer binding and its React peer are removed. Each offered idea is a row with its title and the start of its text, and the draft step receives the whole idea. With no idea left the run ends in front of the step with the plain reason, instead of showing an empty list
 
 ## v0.2.8 — 2026-11-30
 
