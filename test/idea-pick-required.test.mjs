@@ -4,7 +4,9 @@
  * The step is a choice of one (cinatra-ai/cinatra#5851): the host holds its
  * Continue until a person picks a row, and answers with the picked rows' ids
  * and titles, `{"selected":[{"id","title"}]}`, as the gate's one string. A row's
- * id is the idea's artifact and the exact revision the list offered. The step
+ * id is the idea's position in the offered list, short whatever the stored ids
+ * are; the pick maps back to the artifact and the exact revision through the
+ * offered rows only. The step
  * after the gate (the flow's reserve_pick check, cinatra-ai/cinatra#5107) takes
  * the idea only for exactly one row the list offered; everything else takes the
  * refusal branch with a plain sentence, and no reservation is written.
@@ -57,16 +59,37 @@ const OFFERED = run("offer_wrap", "offer", {
 const chosen = (...ids) => JSON.stringify({ selected: ids.map((id) => ({ id, title: "as drawn" })) });
 
 describe("the idea step's rows", () => {
-  it("are the offered ideas, each with an id that names its artifact and revision, its title and its detail", () => {
+  it("are the offered ideas, each with an id that is its position in the list, its title and its detail", () => {
     assert.equal(CHOICE.rowsFrom, "ideas");
     assert.deepEqual(
       OFFERED.map(({ id, title, detail }) => ({ id, title, detail })),
       [
-        { id: "idea-a rev-a", title: "Shipping on Fridays", detail: "Why a Friday deploy is a habit, not a risk." },
-        { id: "idea-b rev-b", title: "Reading a run's own page", detail: undefined },
+        { id: "idea-1", title: "Shipping on Fridays", detail: "Why a Friday deploy is a habit, not a risk." },
+        { id: "idea-2", title: "Reading a run's own page", detail: undefined },
       ],
     );
-    assert.ok(OFFERED.every((row) => row.id.length <= 128), "an id within the surface's id bound");
+  });
+
+  it("keep each id short and unique when the stored ids are long or repeat", () => {
+    const longId = "a".repeat(300);
+    const longRev = "r".repeat(300);
+    const rows = run("offer_wrap", "offer", {
+      referencesJson: JSON.stringify([
+        { artifactId: longId, representationRevisionId: longRev },
+        { artifactId: longId, representationRevisionId: longRev },
+      ]),
+      contents: [
+        { artifactId: longId, text: "First" },
+        { artifactId: longId, text: "Second" },
+      ],
+      contentsAgain: [],
+    }).ideas;
+    assert.deepEqual(rows.map((row) => row.id), ["idea-1", "idea-2"]);
+    assert.ok(rows.every((row) => row.id.length <= 128), "an id within the surface's id bound");
+    const result = run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson: chosen("idea-1"), ideas: rows });
+    assert.equal(result.verdict, "ok");
+    assert.equal(result.ideaArtifactId, longId);
+    assert.equal(result.ideaRevisionId, longRev);
   });
 
   it("keep a long title and detail within the surface's text bound", () => {
@@ -82,7 +105,7 @@ describe("the idea step's rows", () => {
 
 describe("the pick at the reserve step", () => {
   it("takes the idea of exactly one offered row", () => {
-    const result = run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson: chosen("idea-b rev-b"), ideas: OFFERED });
+    const result = run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson: chosen("idea-2"), ideas: OFFERED });
     assert.equal(result.verdict, "ok");
     assert.equal(result.ideaArtifactId, "idea-b");
     assert.equal(result.ideaRevisionId, "rev-b");
@@ -90,8 +113,9 @@ describe("the pick at the reserve step", () => {
 
   for (const [name, pick] of [
     ["no row", chosen()],
-    ["two rows", chosen("idea-a rev-a", "idea-b rev-b")],
-    ["a row the list did not offer", chosen("idea-b rev-x")],
+    ["two rows", chosen("idea-1", "idea-2")],
+    ["a row the list did not offer", chosen("idea-3")],
+    ["an offered idea's own artifact id instead of its row", chosen("idea-b")],
     ["a blank answer", ""],
     ["text that is no answer", "idea-b"],
   ]) {
