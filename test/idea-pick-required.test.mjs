@@ -112,6 +112,68 @@ describe("the idea step's rows", () => {
   });
 });
 
+describe("an offerable idea", () => {
+  // ONE definition decides both the rows the step offers and the rows its pick check accepts.
+  const definitionIn = (program) => program.match(/def offerable: [^;]*;/)?.[0];
+
+  it("is defined once, the same in every program that offers rows or checks a pick", () => {
+    const programs = [
+      ...["ideas", "reason", "offering"].map((name) => STEPS.offer.output_values[name]),
+      ...Object.values(STEPS.reserve_pick.output_values),
+    ];
+    const definitions = new Set(programs.map(definitionIn));
+    assert.equal(definitions.size, 1);
+    assert.ok([...definitions][0], "every program carries the definition");
+  });
+
+  it("is an idea read as the latest revision, offered with that revision, and its pick is taken", () => {
+    const rows = run("offer_wrap", "offer", {
+      referencesJson: JSON.stringify([{ artifactId: "idea-l", representationRevisionId: "" }]),
+      contents: [{ artifactId: "idea-l", representationRevisionId: "rev-latest", text: "Latest idea" }],
+      contentsAgain: [],
+    }).ideas;
+    assert.deepEqual(rows.map(({ id, representationRevisionId }) => ({ id, representationRevisionId })), [
+      { id: "idea-1", representationRevisionId: "rev-latest" },
+    ]);
+    const result = run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson: chosen("idea-1"), ideas: rows });
+    assert.equal(result.verdict, "ok");
+    assert.equal(result.ideaRevisionId, "rev-latest");
+  });
+
+  it("is never an idea with no revision at all or with no text: such an idea is left out before the rows are numbered", () => {
+    const offer = run("offer_wrap", "offer", {
+      referencesJson: JSON.stringify([
+        { artifactId: "idea-norev", representationRevisionId: "" },
+        { artifactId: "idea-empty", representationRevisionId: "rev-e" },
+        { artifactId: "idea-good", representationRevisionId: "rev-g" },
+      ]),
+      contents: [
+        { artifactId: "idea-norev", text: "No revision" },
+        { artifactId: "idea-empty", text: " \n\t " },
+        { artifactId: "idea-good", text: "Good idea" },
+      ],
+      contentsAgain: [],
+    });
+    assert.deepEqual(offer.ideas.map(({ id, artifactId }) => ({ id, artifactId })), [{ id: "idea-1", artifactId: "idea-good" }]);
+    assert.equal(offer.offering, "some");
+    // Every row offered can be picked.
+    for (const row of offer.ideas) {
+      assert.equal(run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson: chosen(row.id), ideas: offer.ideas }).verdict, "ok");
+    }
+  });
+
+  it("ends the run in front of the step when no idea is offerable", () => {
+    const offer = run("offer_wrap", "offer", {
+      referencesJson: JSON.stringify([{ artifactId: "idea-empty", representationRevisionId: "rev-e" }]),
+      contents: [{ artifactId: "idea-empty", text: "" }],
+      contentsAgain: [],
+    });
+    assert.deepEqual(offer.ideas, []);
+    assert.equal(offer.offering, "none");
+    assert.match(offer.reason, /There is no blog idea left to draft/);
+  });
+});
+
 describe("the picked row's own idea", () => {
   // The same idea listed twice (the same artifact and revision) with a different text in each row.
   const twice = () =>
