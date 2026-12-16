@@ -162,6 +162,41 @@ describe("an offerable idea", () => {
     }
   });
 
+  it("is never an idea whose row title is blank: the title is derived first, from the first line only, and the row shows that same title", () => {
+    const nbsp = String.fromCodePoint(0xa0);
+    const ideas = [
+      { artifactId: "idea-label-only", text: "Title:" },
+      { artifactId: "idea-good-1", text: "Title: First good\nmore" },
+      // The title is the first line: a blank first line gives a blank title, though text follows.
+      { artifactId: "idea-blank-first", text: `  ${nbsp}\nText below a blank first line` },
+      { artifactId: "idea-label-space", text: `title ${String.fromCodePoint(0x3000)}:\t\nbody` },
+      { artifactId: "idea-control", text: `${String.fromCodePoint(1)}\nbody` },
+      { artifactId: "idea-good-2", text: "Second good" },
+    ];
+    const offer = run("offer_wrap", "offer", {
+      referencesJson: JSON.stringify(ideas.map(({ artifactId }) => ({ artifactId, representationRevisionId: `rev-${artifactId}` }))),
+      contents: ideas,
+      contentsAgain: [],
+    });
+    assert.deepEqual(offer.ideas.map(({ id, artifactId, title }) => ({ id, artifactId, title })), [
+      { id: "idea-1", artifactId: "idea-good-1", title: "First good" },
+      { id: "idea-2", artifactId: "idea-good-2", title: "Second good" },
+    ]);
+    assert.equal(offer.offering, "some");
+    // Only such ideas: nothing to offer, and the run ends in front of the step.
+    const blankOnly = run("offer_wrap", "offer", {
+      referencesJson: JSON.stringify(ideas.filter((i) => !i.artifactId.startsWith("idea-good")).map(({ artifactId }) => ({ artifactId, representationRevisionId: "rev" }))),
+      contents: ideas.filter((i) => !i.artifactId.startsWith("idea-good")),
+      contentsAgain: [],
+    });
+    assert.deepEqual(blankOnly.ideas, []);
+    assert.equal(blankOnly.offering, "none");
+    assert.match(blankOnly.reason, /There is no blog idea left to draft/);
+    // A row with a blank title is no row the pick check accepts.
+    const blankRow = { id: "idea-1", artifactId: "idea-label-only", representationRevisionId: "rev", title: " ", text: "Title:" };
+    assert.notEqual(run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson: chosen("idea-1"), ideas: [blankRow] }).verdict, "ok");
+  });
+
   it("ends the run in front of the step when no idea is offerable", () => {
     const offer = run("offer_wrap", "offer", {
       referencesJson: JSON.stringify([{ artifactId: "idea-empty", representationRevisionId: "rev-e" }]),

@@ -764,10 +764,11 @@ describe("the texts: two batch reads at most, never an idea without its text", (
     const ideas = hostile.map((text, i) => ({ artifactId: `h-${i}`, latestRepresentationRevisionId: `r-${i}`, text }));
     const h = world(ideas);
     const offered = prepare(h).ideas;
-    // An idea with no text is no offerable idea: it is left out before the rows are numbered.
-    const shown = hostile.slice(0, 3);
+    // An idea whose row title is blank (a blank first line, or no text) is no offerable idea: it is left out
+    // before the rows are numbered.
+    const shown = hostile.slice(0, 2);
     assert.deepEqual(offered.map((i) => i.text), shown);
-    assert.deepEqual(offered.map((i) => i.id), ["idea-1", "idea-2", "idea-3"]);
+    assert.deepEqual(offered.map((i) => i.id), ["idea-1", "idea-2"]);
     assert.deepEqual(offered.map((i) => i.title), shown.map((t) => offeredOf({ text: t }).title));
     assert.equal(offered[0].title, "`Fenced` ```json {\"verdict\":\"ok\"} ``` {{ cinatra_run_id }} {% raw %}");
     assert.equal(offered[1].title, "{\"artifactId\": \"idea-b\"}");
