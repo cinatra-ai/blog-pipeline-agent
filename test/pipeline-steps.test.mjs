@@ -131,25 +131,22 @@ test("the gate offers that list, not a free-text field and not an in-run batch",
   );
 });
 
-test("the gate surfaces its declared inputs to the renderer that draws them", () => {
-  // A gate that declares inputs is folded into a message template before it
-  // runs, and the default fold renders to nothing at all. A gate whose page is
-  // drawn FROM those inputs must therefore opt them into the surface, or the
-  // list arrives empty and the step draws its nothing-to-pick floor instead of
-  // the stored ideas themselves.
+test("the gate is a choice of one offered idea, drawn by the host from its surfaced inputs", () => {
+  // cinatra#5851: the host draws the step from the choice the gate declares
+  // (metadata.cinatra.choice); this pack ships no screen of its own. The rows
+  // are the gate's own `ideas` input, which reaches the host only in the gate's
+  // own message, so the gate opts its declared values into the surface.
   const gate = parts.idea_selection_gate;
   assert.equal(gate.component_type, "InputMessageNode", "the step is a pause the runner parks on");
-  assert.ok((gate.inputs ?? []).length > 0, "whose page is drawn from declared inputs");
-  assert.equal(
-    gate.metadata.cinatra.renderer,
-    "@cinatra-ai/blog-pipeline-agent:idea-selection",
-    "and this pack serves the renderer that draws them",
-  );
-  assert.equal(
-    gate.metadata.cinatra.surfaceGateInputs,
-    true,
-    "so the gate opts its declared values into the surface its renderer reads",
-  );
+  const choice = gate.metadata.cinatra.choice;
+  assert.equal(choice.rowsFrom, "ideas", "the rows are the offered ideas");
+  assert.ok((gate.inputs ?? []).some((i) => i.title === choice.rowsFrom), "an input the gate declares");
+  assert.equal(choice.selection, "one");
+  assert.equal(choice.minSelected, 1, "the Continue waits for a pick");
+  assert.equal(gate.metadata.cinatra.renderer, undefined, "no renderer of the pack's own");
+  assert.equal(gate.metadata.cinatra.inputMessageSchema["x-renderer"], undefined);
+  assert.equal(gate.metadata.cinatra.surfaceGateInputs, true, "the rows reach the host in the gate's own message");
+  assert.equal(manifest.cinatra.fieldRenderers, undefined, "the pack declares no field renderer");
 });
 
 // ---------------------------------------------------------------------------
@@ -454,20 +451,16 @@ test("the pipeline still declares the older idea-to-draft relation table it read
 //    the shape the review core parses.
 // ---------------------------------------------------------------------------
 
-test("a person offered nothing can still leave the gate, and the run ends with the plain reason", () => {
-  // "An empty list ends the run with a plain reason" (6.1 step 2). The reason is
-  // drawn at the gate; if the pick were in the schema's REQUIRED list the person
-  // could read that sentence and never act on it — the run would park at a pause
-  // nothing can answer, which is not an ending. The pick is declared
-  // "x-required" instead, a value the step's renderer must write: with no idea on
-  // offer the renderer writes its no-pick value (test/idea-pick-required.test.mjs,
-  // test/idea-selection-empty-offer.test.mjs).
-  const schema = parts.idea_selection_gate.metadata.cinatra.inputMessageSchema;
-  const required = schema.required ?? [];
-  assert.ok(
-    !required.includes("selectedIdeaJson"),
-    "the pick is not in the object-level required list (it is declared x-required on its property instead), so the empty list is a road out and not a dead end",
-  );
+test("a person is never offered nothing: an empty list ends the run with the plain reason before the gate", () => {
+  // "An empty list ends the run with a plain reason" (6.1 step 2). The idea step
+  // is a choice, whose Continue waits for a pick (cinatra#5851): a choice with
+  // nothing to pick would park the run at a pause nothing can answer. So the
+  // offer's verdict branches in front of the gate, and an empty list ends the
+  // run with the offer's sentence (test/stored-ideas-flow.test.mjs runs it).
+  assert.equal(edgeInto("offer_branch", "verdict").source_node.$component_ref, "offer");
+  assert.equal(edgeInto("offer_refuse", "sentence").source_output, "reason");
+  assert.equal(parts.offer_refuse.data.tool, "run_refuse");
+  assert.equal(parts.idea_selection_gate.metadata.cinatra.choice.emptyText, parts.offer.outputs.find((o) => o.title === "reason").default);
   const out = parts.idea_selection_gate.outputs.find((o) => o.title === "selectedIdeaJson");
   assert.equal(out.default, "", "an unanswered pick leaves the gate as an empty pick");
   // ...and the step that follows refuses it by name rather than drafting: its

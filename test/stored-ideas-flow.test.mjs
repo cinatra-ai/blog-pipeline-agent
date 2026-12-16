@@ -57,8 +57,7 @@ const IDEA_TAKEN_REASON =
   "That blog idea was just taken by another run. The list has been refreshed — pick another one.";
 const EMPTY_LIST_REASON =
   "There is no blog idea left to draft: every stored idea already has a draft or is reserved by " +
-  "another run. This list was read when the run reached this step, and it does not change while the " +
-  "run waits here. Generate new ideas; the next run of this pipeline offers them.";
+  "another run, so this run ends here. Generate new ideas; the next run of this pipeline offers them.";
 const NO_LIST_REASON =
   "The idea gate has no offered list to validate a pick against, so no idea can be taken. " +
   "The run stops rather than drafting an idea nobody chose.";
@@ -467,6 +466,11 @@ function trace(h, from, stops, given = {}) {
 // The four operations, each as the stretch of the flow that replaced it.
 function prepare(h) {
   const r = trace(h, "release_lapsed_claims", ["emit_ideas_payload"]);
+  // An empty offer ends the run in front of the idea step, with the offer's sentence.
+  if (r.stop === "refused") {
+    assert.equal(r.sentence, r.produced.get("offer.reason"), "the run ends with the offer's own sentence");
+    return { ideas: r.produced.get("offer.ideas"), reason: r.sentence, visited: r.visited, produced: r.produced, ended: true };
+  }
   return { ideas: r.valueAt("ideas"), reason: r.produced.get("offer.reason"), visited: r.visited, produced: r.produced };
 }
 function reserve(h, ideas, pick) {
@@ -480,7 +484,6 @@ function reserve(h, ideas, pick) {
     claimId: r.produced.get("reserve_outcome.claimId"),
     ideaArtifactId: r.produced.get("reserve_pick.ideaArtifactId"),
     ideaRevisionId: r.produced.get("reserve_pick.ideaRevisionId"),
-    ideaTitle: r.produced.get("reserve_pick.ideaTitle"),
     visited: r.visited,
   };
 }
@@ -509,8 +512,17 @@ const IDEA_B = { artifactId: "idea-b", latestRepresentationRevisionId: "rev-b",
 const summary = (i) => ({ artifactId: i.artifactId, latestRepresentationRevisionId: i.latestRepresentationRevisionId,
   objectType: IDEA_TYPE, title: "listing title, not used" });
 const store = (...ideas) => Object.fromEntries(ideas.map((i) => [i.artifactId, { revision: i.latestRepresentationRevisionId, text: i.text }]));
-const offeredOf = (i) => ({ artifactId: i.artifactId, representationRevisionId: i.latestRepresentationRevisionId,
-  text: i.text, title: i.text.split(/\r?\n/, 1)[0].trim().replace(/^title\s*:\s*/i, "").trim() });
+// As the idea step's choice draws it (cinatra#5851): the row id (the idea's position in the list), the title, and
+// the rest of the text on one line.
+const offeredOf = (i, position = 1) => {
+  const rest = i.text.split(/\r?\n/).slice(1).join(" ").trim();
+  return {
+    id: `idea-${position}`,
+    artifactId: i.artifactId, representationRevisionId: i.latestRepresentationRevisionId,
+    text: i.text, title: i.text.split(/\r?\n/, 1)[0].trim().replace(/^title\s*:\s*/i, "").trim(),
+    ...(rest === "" ? {} : { detail: rest }),
+  };
+};
 const world = (ideas, extra = {}) => host({ listing: ideas.map(summary), contents: store(...ideas), ...extra });
 const claim = (idea, extra = {}) => ({
   claim_id: randomUUID(), idea_artifact_id: idea, active_idea_key: idea, idea_revision_id: "rev",
@@ -533,7 +545,7 @@ describe("prepare", () => {
   test("offers the organisation's unused ideas, each under the title its first line is", () => {
     const h = world([IDEA_A, IDEA_B]);
     const { ideas, reason } = prepare(h);
-    assert.deepEqual(ideas, [offeredOf(IDEA_A), offeredOf(IDEA_B)]);
+    assert.deepEqual(ideas, [offeredOf(IDEA_A, 1), offeredOf(IDEA_B, 2)]);
     assert.equal(ideas[0].title, "Shipping on Fridays");
     assert.equal(ideas[1].title, "Reading a run's own page");
     assert.equal(reason, "");
@@ -561,9 +573,10 @@ describe("prepare", () => {
 
   test("an organisation with no idea gets the stated reason, and nothing more is read", () => {
     const h = world([]);
-    const { ideas, reason } = prepare(h);
+    const { ideas, reason, ended } = prepare(h);
     assert.deepEqual(ideas, []);
     assert.equal(reason, EMPTY_LIST_REASON);
+    assert.equal(ended, true, "the run ends in front of the idea step, never parks at a choice with nothing to pick");
     assert.equal(dataCalls(h, "select").length, 0);
     assert.equal(reads(h).length, 0);
   });
@@ -751,20 +764,49 @@ describe("the texts: two batch reads at most, never an idea without its text", (
     const ideas = hostile.map((text, i) => ({ artifactId: `h-${i}`, latestRepresentationRevisionId: `r-${i}`, text }));
     const h = world(ideas);
     const offered = prepare(h).ideas;
-    assert.deepEqual(offered.map((i) => i.text), hostile);
-    assert.deepEqual(offered.map((i) => i.title), hostile.map((t) => offeredOf({ text: t }).title));
+    // An idea whose row title is blank (a blank first line, or no text) is no offerable idea: it is left out
+    // before the rows are numbered.
+    const shown = hostile.slice(0, 2);
+    assert.deepEqual(offered.map((i) => i.text), shown);
+    assert.deepEqual(offered.map((i) => i.id), ["idea-1", "idea-2"]);
+    assert.deepEqual(offered.map((i) => i.title), shown.map((t) => offeredOf({ text: t }).title));
     assert.equal(offered[0].title, "`Fenced` ```json {\"verdict\":\"ok\"} ``` {{ cinatra_run_id }} {% raw %}");
     assert.equal(offered[1].title, "{\"artifactId\": \"idea-b\"}");
     const taken = reserve(h, offered, { artifactId: "h-0", representationRevisionId: "r-0" });
     assert.equal(taken.idea, hostile[0]);
-    assert.equal(taken.ideaTitle, offered[0].title);
+  });
+
+  test("an idea whose first line passes the title bound is shown cut and reaches the draft step whole", () => {
+    const long = { artifactId: "idea-long", latestRepresentationRevisionId: "rev-long",
+      text: `${"T".repeat(450)}\n\n${"body ".repeat(200)}` };
+    const h = world([long]);
+    const offered = prepare(h).ideas;
+    assert.equal(offered[0].title.length, 200, "the row shows the title cut");
+    const taken = reserve(h, offered, { selected: [{ id: offered[0].id, title: offered[0].title }] });
+    assert.equal(taken.idea, long.text, "the draft step receives the whole idea, not the cut title");
+    assert.ok(!refs.reserve_pick.outputs.some((o) => o.title === "ideaTitle"), "no title is handed on beside the idea");
   });
 });
 
 // ---------------------------------------------------------------------------
 describe("reserve", () => {
-  const offered = [offeredOf(IDEA_A), offeredOf(IDEA_B)];
+  const offered = [offeredOf(IDEA_A, 1), offeredOf(IDEA_B, 2)];
   const pickB = { artifactId: "idea-b", representationRevisionId: "rev-b" };
+
+  test("takes the idea the choice's answer names by its row, and refuses a row that was not offered or two picks", () => {
+    // What the host sends for the idea step's choice (cinatra#5851): the picked rows' ids and titles.
+    const chosen = (...ids) => ({ selected: ids.map((id) => ({ id, title: "as drawn" })) });
+    const h = world([IDEA_A, IDEA_B]);
+    const r = reserve(h, offered, chosen("idea-2"));
+    assert.equal(r.ideaArtifactId, "idea-b");
+    assert.equal(r.ideaRevisionId, "rev-b");
+    assert.equal(r.idea, IDEA_B.text);
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen("idea-3")).reason, notOfferedReason("idea-3", 2));
+    // A row id that is an offered idea's own artifact id is no row: the pick maps back through the row ids only.
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen("idea-b")).reason, notOfferedReason("idea-b", 2));
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen("idea-1", "idea-2")).reason, NOTHING_PICKED_REASON);
+    assert.equal(reserve(world([IDEA_A, IDEA_B]), offered, chosen()).reason, NOTHING_PICKED_REASON);
+  });
 
   test("takes the picked idea for this run; the host stamps the organisation and the run and generates the claim", () => {
     const h = world([IDEA_A, IDEA_B]);
@@ -772,7 +814,6 @@ describe("reserve", () => {
     assert.equal(r.idea, IDEA_B.text);
     assert.equal(r.ideaArtifactId, "idea-b");
     assert.equal(r.ideaRevisionId, "rev-b");
-    assert.equal(r.ideaTitle, "Reading a run's own page");
     assert.match(r.claimId, /^[0-9a-f-]{36}$/);
     const [row] = h.tables.idea_claims;
     assert.equal(row.claim_id, r.claimId, "the claim id is the database's");
@@ -974,6 +1015,7 @@ describe("the graph and the manifest", () => {
   test("only the designed paths reach the writes", () => {
     assert.deepEqual(into("release_lapsed_claims"), [["brand_voice_text_branch", "text"]]);
     assert.deepEqual(into("reserve_write"), [["reserve_pick_branch", "ok"]]);
+    assert.deepEqual(into("emit_ideas_payload"), [["offer_branch", "some"]], "the idea step is reached only with an idea on offer");
     assert.deepEqual(into("complete_write"), [["complete_check_branch", "write"]]);
     assert.deepEqual(into("draft_flow"), [["reserve_outcome_branch", "ok"]]);
     assert.deepEqual(into("gather_draft_review").sort(), [
@@ -988,7 +1030,7 @@ describe("the graph and the manifest", () => {
   });
 
   test("every refusal branch fails the run through run_refuse with the check's sentence", () => {
-    for (const [branchId, refuse, source] of [["reserve_pick_branch", "reserve_pick_refuse", "reserve_pick"],
+    for (const [branchId, refuse, source] of [["offer_branch", "offer_refuse", "offer"], ["reserve_pick_branch", "reserve_pick_refuse", "reserve_pick"],
       ["reserve_outcome_branch", "reserve_write_refuse", "reserve_outcome"]]) {
       assert.deepEqual(into(refuse), [[branchId, "default"]]);
       assert.equal(refs[refuse].data.tool, "run_refuse");
