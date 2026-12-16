@@ -9,7 +9,6 @@
       "type": "flow",
       "packageName": "@cinatra-ai/blog-pipeline-agent",
       "hitlScreens": [
-        "@cinatra-ai/blog-pipeline-agent:idea-selection",
         "@cinatra-ai/context-selection-agent:context-selector"
       ],
       "produces": [
@@ -228,6 +227,15 @@
     },
     {
       "$component_ref": "offer"
+    },
+    {
+      "$component_ref": "offer_branch"
+    },
+    {
+      "$component_ref": "offer_refuse"
+    },
+    {
+      "$component_ref": "offer_refused"
     },
     {
       "$component_ref": "emit_ideas_payload"
@@ -674,12 +682,54 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "name": "offer->emit_ideas_payload",
+      "name": "offer->offer_branch",
       "from_node": {
         "$component_ref": "offer"
       },
       "to_node": {
+        "$component_ref": "offer_branch"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "offer_branch.some->emit_ideas_payload",
+      "from_node": {
+        "$component_ref": "offer_branch"
+      },
+      "from_branch": "some",
+      "to_node": {
         "$component_ref": "emit_ideas_payload"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "offer_branch.default->offer_refuse",
+      "from_node": {
+        "$component_ref": "offer_branch"
+      },
+      "from_branch": "default",
+      "to_node": {
+        "$component_ref": "offer_refuse"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "offer_refuse->offer_refused",
+      "from_node": {
+        "$component_ref": "offer_refuse"
+      },
+      "to_node": {
+        "$component_ref": "offer_refused"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "name": "offer_refused->end",
+      "from_node": {
+        "$component_ref": "offer_refused"
+      },
+      "to_node": {
+        "$component_ref": "end"
       }
     },
     {
@@ -1960,6 +2010,66 @@
         "$component_ref": "reserve_pick_refused"
       },
       "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "offering:offer->offer_branch.verdict",
+      "name": "offering:offer->offer_branch",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "offer"
+      },
+      "source_output": "offering",
+      "destination_node": {
+        "$component_ref": "offer_branch"
+      },
+      "destination_input": "verdict"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "reason:offer->offer_refuse.sentence",
+      "name": "reason:offer->offer_refuse",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "offer"
+      },
+      "source_output": "reason",
+      "destination_node": {
+        "$component_ref": "offer_refuse"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "reason:offer->offer_refused.sentence",
+      "name": "reason:offer->offer_refused",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "offer"
+      },
+      "source_output": "reason",
+      "destination_node": {
+        "$component_ref": "offer_refused"
+      },
+      "destination_input": "sentence"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->offer_refuse.cinatra_run_id",
+      "name": "cinatra_run_id:start->offer_refuse",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "offer_refuse"
+      },
+      "destination_input": "cinatra_run_id"
     },
     {
       "component_type": "DataFlowEdge",
@@ -4342,7 +4452,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "The list the gate offers, in listing order: each remaining idea whose text was read whole, by the first batch or else by the second (a text the single read's own 256 KiB cap cut counts as read, as before), as {artifactId, representationRevisionId, text, title}, the title being the first line of the text without a leading Title: prefix. An idea whose text was not read (any reason, or still stopped by the budget after the second batch) is left out, so no idea is offered without its text. An empty list comes with the empty-list sentence, which the gate shows; the reason is empty otherwise."
+          "description": "The list the gate offers, in listing order: each remaining idea whose text was read whole, by the first batch or else by the second (a text the single read's own 256 KiB cap cut counts as read, as before), as {id, artifactId, representationRevisionId, text, title, detail}, the title being the first line of the text without a leading Title: prefix (at most 200 characters), the detail the rest of the text on one line (at most 280 characters, left out when there is none), and the id the idea's position in this list (idea-1, idea-2, ...), short and unique whatever the stored ids are: the row the gate's choice draws and answers with. An idea whose text was not read (any reason, or still stopped by the budget after the second batch) is left out, so no idea is offered without its text. offering is some for a list with an idea, else none; an empty list comes with the empty-list sentence the run ends with, and the reason is empty otherwise."
         }
       },
       "inputs": [
@@ -4365,7 +4475,12 @@
         {
           "title": "reason",
           "type": "string",
-          "default": "There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run. This list was read when the run reached this step, and it does not change while the run waits here. Generate new ideas; the next run of this pipeline offers them."
+          "default": "There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run, so this run ends here. Generate new ideas; the next run of this pipeline offers them."
+        },
+        {
+          "title": "offering",
+          "type": "string",
+          "default": "none"
         }
       ],
       "branches": [
@@ -4374,13 +4489,100 @@
       "input_mapping": {},
       "output_mapping": {},
       "output_values": {
-        "ideas": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of)}]; offered",
-        "reason": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of)}]; if (offered | length) > 0 then \"\" else \"There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run. This list was read when the run reached this step, and it does not change while the run waits here. Generate new ideas; the next run of this pipeline offers them.\" end"
+        "ideas": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of | gsub(\"[[:cntrl:]]\"; \" \") | if length > 200 then .[0:199] + \"…\" else . end)} + (($e.text | split(\"\\n\") | .[1:] | join(\" \") | gsub(\"[[:cntrl:]]\"; \" \") | jstrim) as $rest | if $rest == \"\" then {} else {detail: (if ($rest | length) > 280 then $rest[0:279] + \"…\" else $rest end)} end)] | [range(0; length) as $n | {id: (\"idea-\" + ($n + 1 | tostring))} + .[$n]]; offered",
+        "reason": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of)}]; if (offered | length) > 0 then \"\" else \"There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run, so this run ends here. Generate new ideas; the next run of this pipeline offers them.\" end",
+        "offering": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def whole: type == \"object\" and (.text | type) == \"string\" and (.truncated != true or ((.text | utf8bytelength) >= 262144)); def offered: (.referencesJson | if type == \"string\" then (try fromjson catch []) else [] end | list) as $refs | (.contents | list) as $c1 | (.contentsAgain | list) as $c2 | [range(0; $refs | length) as $i | $refs[$i] as $r | select(($r | type) == \"object\") | ($c1[$i]) as $e1 | (if ($e1 | whole) and ($e1.artifactId == $r.artifactId) then $e1 else ([$c2[] | select(type == \"object\" and .artifactId == $r.artifactId)] | .[0]) as $e2 | (if ($e2 | whole) then $e2 else null end) end) as $e | select($e != null) | {artifactId: ($r.artifactId | text), representationRevisionId: ($r.representationRevisionId | text), text: $e.text, title: ($e.text | title_of)}]; if (offered | length) > 0 then \"some\" else \"none\" end"
       },
       "llm_config": null,
       "retry": false,
       "component_plugin_name": "NodesPlugin",
       "component_plugin_version": "26.1.0"
+    },
+    "offer_branch": {
+      "component_type": "BranchingNode",
+      "id": "offer_branch",
+      "name": "Ask for a pick only when an idea is offered",
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "description": "some goes on to the idea step; none, and any value that is not exactly some, goes to offer_refuse, which ends the run with the empty-list sentence. A choice with nothing to pick holds its Continue, so the run never parks at it. Nothing is written."
+        }
+      },
+      "inputs": [
+        {
+          "title": "verdict",
+          "type": "string"
+        }
+      ],
+      "outputs": [],
+      "branches": [
+        "default",
+        "some"
+      ],
+      "mapping": {
+        "some": "some"
+      }
+    },
+    "offer_refuse": {
+      "component_type": "ApiNode",
+      "id": "offer_refuse",
+      "name": "End the run with the empty-list sentence",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "run_refuse",
+        "input": {
+          "sentence": "{{ sentence }}"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": "There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run, so this run ends here. Generate new ideas; the next run of this pipeline offers them."
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [
+        {
+          "title": "ok",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Calls the application's run_refuse with the offer's empty-list sentence. The application answers run_refuse as a refusal, so this step fails and the run ends as failed with that sentence, before the idea step. It reads and writes nothing."
+        }
+      }
+    },
+    "offer_refused": {
+      "component_type": "OutputMessageNode",
+      "id": "offer_refused",
+      "name": "Emit the empty-list sentence as agent message",
+      "inputs": [
+        {
+          "title": "sentence",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "message": "{{ sentence }}",
+      "metadata": {
+        "cinatra": {
+          "purpose": "plain-language-ending-of-a-refused-idea-step",
+          "description": "Reached only if the run_refuse step before it does not fail the run: the same sentence as the closing message, then the end."
+        }
+      }
     },
     "emit_ideas_payload": {
       "component_type": "OutputMessageNode",
@@ -4408,11 +4610,18 @@
           "riskClass": "read_only",
           "requiresApproval": true,
           "surfaceGateInputs": true,
-          "renderer": "@cinatra-ai/blog-pipeline-agent:idea-selection",
+          "choice": {
+            "rowsFrom": "ideas",
+            "selection": "one",
+            "minSelected": 1,
+            "question": "Which stored blog idea should this run draft?",
+            "submitLabel": "Continue",
+            "emptyText": "There is no blog idea left to draft: every stored idea already has a draft or is reserved by another run, so this run ends here. Generate new ideas; the next run of this pipeline offers them.",
+            "errorText": "The stored blog ideas could not be read, so none can be picked. Start the run again later."
+          },
           "a2uiSurfaceId": "blog-pipeline:idea-selection",
           "inputMessageSchema": {
             "type": "object",
-            "x-renderer": "@cinatra-ai/blog-pipeline-agent:idea-selection",
             "properties": {
               "selectedIdeaJson": {
                 "type": "string",
@@ -4421,7 +4630,7 @@
               }
             }
           },
-          "description": "The stored-ideas gate of plan (C) section 5.1. The list is the organisation's own unused blog ideas, read by the preparation step in front of this gate: a person picks exactly one and nothing is picked for them. The pick commits the idea's artifact and the exact revision the list offered, as one JSON string (an InputMessageNode emits one string output), never a title and never free text. The pick is declared \"x-required\": true, so while ideas are offered the host keeps the step's Continue unavailable until a person picks one. With no idea left the list arrives empty with the reason the run ends on, and the reason is what the person reads; the step's renderer then answers the pick with the no-pick value {\"noPick\":true}, which names no idea, so a person who reads that sentence can continue and the run ends at the step after this one with a plain reason and nothing reserved, instead of parking at a pause nothing can answer. A pick that names no offered idea ends the run the same way: nothing is ever picked for them. The brief and the idea count travel with the list for the road that asks for new ideas."
+          "description": "The stored-ideas gate of plan (C) section 5.1. The list is the organisation's own unused blog ideas, read by the preparation step in front of this gate: a person picks exactly one and nothing is picked for them. The step is a choice (metadata.cinatra.choice): the host draws the offered ideas as its rows, one pick, and holds its Continue until a person picks one. The pick is the row's id, which the next step maps back to the idea's artifact and the exact revision through the offered list only, as one JSON string (an InputMessageNode emits one string output), never free text. With no idea left the run never reaches this step: it ends in front of it with the plain reason and nothing reserved, instead of parking at a pause nothing can answer. A pick that names no offered idea ends the run at the step after this one: nothing is ever picked for them. The brief and the idea count travel with the list for the road that asks for new ideas."
         }
       },
       "outputs": [
@@ -4510,7 +4719,7 @@
         "cinatra": {
           "riskClass": "read_only",
           "requiresApproval": false,
-          "description": "Validates the pick against the list the gate offered, failing closed in this order: no-list when the list holds no usable entry (an entry needs a text artifactId and representationRevisionId); nothing-picked when the pick, read as JSON text (blank or unparseable is nothing), names no artifactId or no representationRevisionId as text; not-offered when no offered entry has both; else ok, with the matched idea's id, revision, its words (idea) and its title (the offered title, else the first line of its text). Each refusal answers the sentence the run fails with."
+          "description": "Validates the pick against the list the gate offered, failing closed in this order: no-list when the list holds no usable entry (an entry needs a text artifactId and representationRevisionId); nothing-picked when the pick, read as JSON text (blank or unparseable is nothing), names no artifactId or no representationRevisionId as text (the choice's answer {selected: [{id, title}]} names them only through the offered row of that id; one pick only); not-offered when the answer's row id is no offered row, or no offered entry has both; else ok, with the picked row's own artifact, revision and whole words (idea), never those of another row with the same artifact and revision, which the draft step receives unchanged. Each refusal answers the sentence the run fails with."
         }
       },
       "inputs": [
@@ -4544,11 +4753,6 @@
           "title": "idea",
           "type": "string",
           "default": ""
-        },
-        {
-          "title": "ideaTitle",
-          "type": "string",
-          "default": ""
         }
       ],
       "branches": [
@@ -4557,12 +4761,11 @@
       "input_mapping": {},
       "output_mapping": {},
       "output_values": {
-        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; verdict",
-        "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; verdict as $v | if $v == \"no-list\" then \"The idea gate has no offered list to validate a pick against, so no idea can be taken. The run stops rather than drafting an idea nobody chose.\" elif $v == \"nothing-picked\" then \"No blog idea was chosen at the idea gate. Pick exactly one idea from the list \\u2014 nothing is chosen for you.\" elif $v == \"not-offered\" then \"The chosen idea (\" + pick_id + \") is not one of the \" + (offered_ideas | length | tostring) + \" ideas the gate offered, or it has been rewritten since the list was drawn. Refresh the list and pick again.\" else \"\" end",
-        "ideaArtifactId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.artifactId else \"\" end",
-        "ideaRevisionId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.representationRevisionId else \"\" end",
-        "idea": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.text else \"\" end",
-        "ideaTitle": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def pick_id: parsed | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: parsed | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then (chosen | if .title == \"\" then (.text | title_of) else .title end) else \"\" end"
+        "verdict": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {id: (.id | text), artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def picked: . as $root | parsed | if type == \"object\" and (.selected | type) == \"array\" then ((.selected | if length == 1 and (.[0] | type) == \"object\" then (.[0].id | text) else \"\" end) as $id | if $id == \"\" then {} else ([($root | offered_ideas)[] | select(.id == $id)] | .[0] // {stray: $id}) end) else . end; def pick_id: picked | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: picked | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: picked as $p | if ($p | type) == \"object\" and ($p.id | type) == \"string\" and $p.id != \"\" and any(offered_ideas[]; . == $p) then $p else (pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]) end; def stray: picked | if type == \"object\" and (.stray | type) == \"string\" then .stray else null end; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif stray != null then \"not-offered\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; verdict",
+        "sentence": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {id: (.id | text), artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def picked: . as $root | parsed | if type == \"object\" and (.selected | type) == \"array\" then ((.selected | if length == 1 and (.[0] | type) == \"object\" then (.[0].id | text) else \"\" end) as $id | if $id == \"\" then {} else ([($root | offered_ideas)[] | select(.id == $id)] | .[0] // {stray: $id}) end) else . end; def pick_id: picked | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: picked | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: picked as $p | if ($p | type) == \"object\" and ($p.id | type) == \"string\" and $p.id != \"\" and any(offered_ideas[]; . == $p) then $p else (pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]) end; def stray: picked | if type == \"object\" and (.stray | type) == \"string\" then .stray else null end; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif stray != null then \"not-offered\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; verdict as $v | if $v == \"no-list\" then \"The idea gate has no offered list to validate a pick against, so no idea can be taken. The run stops rather than drafting an idea nobody chose.\" elif $v == \"nothing-picked\" then \"No blog idea was chosen at the idea gate. Pick exactly one idea from the list \\u2014 nothing is chosen for you.\" elif $v == \"not-offered\" then \"The chosen idea (\" + (stray // pick_id) + \") is not one of the \" + (offered_ideas | length | tostring) + \" ideas the gate offered, or it has been rewritten since the list was drawn. Refresh the list and pick again.\" else \"\" end",
+        "ideaArtifactId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {id: (.id | text), artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def picked: . as $root | parsed | if type == \"object\" and (.selected | type) == \"array\" then ((.selected | if length == 1 and (.[0] | type) == \"object\" then (.[0].id | text) else \"\" end) as $id | if $id == \"\" then {} else ([($root | offered_ideas)[] | select(.id == $id)] | .[0] // {stray: $id}) end) else . end; def pick_id: picked | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: picked | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: picked as $p | if ($p | type) == \"object\" and ($p.id | type) == \"string\" and $p.id != \"\" and any(offered_ideas[]; . == $p) then $p else (pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]) end; def stray: picked | if type == \"object\" and (.stray | type) == \"string\" then .stray else null end; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif stray != null then \"not-offered\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.artifactId else \"\" end",
+        "ideaRevisionId": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {id: (.id | text), artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def picked: . as $root | parsed | if type == \"object\" and (.selected | type) == \"array\" then ((.selected | if length == 1 and (.[0] | type) == \"object\" then (.[0].id | text) else \"\" end) as $id | if $id == \"\" then {} else ([($root | offered_ideas)[] | select(.id == $id)] | .[0] // {stray: $id}) end) else . end; def pick_id: picked | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: picked | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: picked as $p | if ($p | type) == \"object\" and ($p.id | type) == \"string\" and $p.id != \"\" and any(offered_ideas[]; . == $p) then $p else (pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]) end; def stray: picked | if type == \"object\" and (.stray | type) == \"string\" then .stray else null end; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif stray != null then \"not-offered\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.representationRevisionId else \"\" end",
+        "idea": "def ws: \"[\\t\\n\\u000b\\f\\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]\"; def jstrim: sub(\"\\\\A\" + ws + \"+\"; \"\") | sub(ws + \"+\\\\z\"; \"\"); def text: if type == \"string\" then . else \"\" end; def list: if type == \"array\" then . else [] end; def uuid: type == \"string\" and test(\"\\\\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\\\z\"; \"i\"); def title_of: text | (split(\"\\n\") | .[0] // \"\") | jstrim | sub(\"\\\\A(?i:title)\" + ws + \"*:\" + ws + \"*\"; \"\") | jstrim; def offered_ideas: [(.ideas | list)[] | select(type == \"object\") | {id: (.id | text), artifactId: (.artifactId | text), representationRevisionId: (.representationRevisionId | text), title: (.title | text), text: (.text | text)} | select(.artifactId != \"\" and .representationRevisionId != \"\")]; def parsed: .selectedIdeaJson | if type == \"string\" then (jstrim | if . == \"\" then null else (try fromjson catch null) end) else . end; def picked: . as $root | parsed | if type == \"object\" and (.selected | type) == \"array\" then ((.selected | if length == 1 and (.[0] | type) == \"object\" then (.[0].id | text) else \"\" end) as $id | if $id == \"\" then {} else ([($root | offered_ideas)[] | select(.id == $id)] | .[0] // {stray: $id}) end) else . end; def pick_id: picked | if type == \"object\" then (.artifactId | text) else \"\" end; def pick_rev: picked | if type == \"object\" then (.representationRevisionId | text) else \"\" end; def chosen: picked as $p | if ($p | type) == \"object\" and ($p.id | type) == \"string\" and $p.id != \"\" and any(offered_ideas[]; . == $p) then $p else (pick_id as $a | pick_rev as $v | [offered_ideas[] | select(.artifactId == $a and .representationRevisionId == $v)] | .[0]) end; def stray: picked | if type == \"object\" and (.stray | type) == \"string\" then .stray else null end; def verdict: if (offered_ideas | length) == 0 then \"no-list\" elif stray != null then \"not-offered\" elif pick_id == \"\" or pick_rev == \"\" then \"nothing-picked\" elif chosen == null then \"not-offered\" else \"ok\" end; if verdict == \"ok\" then chosen.text else \"\" end"
       },
       "llm_config": null,
       "retry": false,

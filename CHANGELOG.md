@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.9 — unreleased
+
+- feat: the idea step is a choice of one stored idea that Cinatra draws (`metadata.cinatra.choice`); the pack's own screen for it, its field-renderer binding and its React peer are removed. Each offered idea is a row with its title and the start of its text, and the draft step receives the whole idea. With no idea left the run ends in front of the step with the plain reason, instead of showing an empty list
+
 ## v0.2.8 — 2026-11-30
 
 - fix: the version rises with the changed flow, so an installation that decides by version takes the newer flow (the stored-ideas gate runs with the flow's own steps, the two children's brand voice steps are embedded again, and no tool module remains)
