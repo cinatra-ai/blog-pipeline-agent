@@ -5,7 +5,7 @@ project's merged pull request and release-tag history.
 
 ## v0.2.10 — unreleased
 
-- fix: the featured image step's instruction carries the picture rules of the blog image code that left core: one original landscape 16:9 hero image in a clean, modern, editorial website style; no text, letters, logos, interface screenshots, watermarks or split-panel layouts; no named people, podcast guests, speakers or recognizable brands from the post. The prompt ends with one sentence that states these rules, also when a caller hands the step its prompt. The embedded step equals the image generator's own step, and a test pins that
+- fix: the featured image step's instruction carries the picture rules of the blog image code that left core: one original landscape 16:9 hero image for a company blog post, in a clean, modern, editorial website style, as a polished marketing-editorial illustration or art-directed scene that makes the main business idea clear; no text, letters, logos, interface screenshots, watermarks or split-panel layouts; no named people, podcast guests, speakers or recognizable brands from the post. The brand voice may shape the look but is never drawn in the picture as a logo or a name. The prompt ends with closing sentences that state every one of these rules, also when a caller hands the step its prompt. The embedded step equals the image generator's own step, and a test pins that
 
 ## v0.2.9 — unreleased
 

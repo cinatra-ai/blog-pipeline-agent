@@ -32,15 +32,15 @@ const RULES = [
   "- It is one original landscape 16:9 hero image for a company blog post.",
   "- It shows the main point of the post in a clean, modern, editorial website style. Prefer a polished marketing-editorial illustration or an art-directed scene that makes the main business idea clear.",
   "- It shows no text, no letters, no logos, no interface screenshots, no watermarks and no split-panel layout.",
-  "- It shows no named people, and none of the podcast guests, speakers or recognizable brands that appear in the post as its subjects (other companies among them). The brand voice given for the run may shape the look, but no brand, the company's own included, is drawn in the picture as a logo or a name.",
+  "- It shows no named people, podcast guests, speakers or recognizable brands from the post. The brand voice given for the run may shape the look, but it is never drawn in the picture as a logo or a name.",
 ];
 const CLOSING =
-  '"Landscape 16:9. No text, letters, logos, interface screenshots, watermarks or split-panel layouts. No named people, podcast guests, speakers or recognizable brands from the post."';
+  '"One original landscape 16:9 hero image for a company blog post, in a clean, modern, editorial website style, as a polished marketing-editorial illustration or art-directed scene that makes the main business idea clear. No text, letters, logos, interface screenshots, watermarks or split-panel layouts. No named people, podcast guests, speakers or recognizable brands from the post."';
 
 // The sha-256 of the step's `data` (instruction, turn, model choice), keys in
 // sorted order: the value the image generator's test/picture-rules.test.mjs
 // pins for its own step.
-const INSTRUCTION_SHA256 = "baeffce0e76dd8e86dfd97b4709dedc351892b8810ccc0069977595d0cd32a13";
+const INSTRUCTION_SHA256 = "82b50f5b8b1d6d50ecc6a5389233cd49c63af33cc7b886882e035271274b82e6";
 
 /** A JSON value with every object's keys in sorted order, as one string. */
 function canonical(value) {
@@ -59,7 +59,7 @@ test("the embedded image step states each rule of the picture, word for word", (
   for (const rule of RULES) assert.ok(system.includes(`${rule}\n`), `the copy states: ${rule}`);
   assert.ok(
     system.includes(
-      `Either way, the prompt ends with this sentence, word for word, so that the rules go with it to the picture: ${CLOSING}\n`,
+      `Either way, the prompt ends with these sentences, word for word, so that every rule goes with it to the picture: ${CLOSING}\n`,
     ),
   );
 });
