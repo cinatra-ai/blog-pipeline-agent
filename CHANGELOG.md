@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.11 — unreleased
+
+- feat: the featured image matches the company's website again, as the blog image code that left core made it. Before the image step the run reads the page at its company address through the embedded web reading agent (`@cinatra-ai/web-scrape-agent`) for the cues that code read there: the page title, the meta description, the theme colour and a sample of the visible text. They reach the image step as its `websiteStyleCues` input, whose instruction carries that code's sentence: "The image should feel like it belongs on the company's website and should match its visual tone, color direction, and level of sophistication as closely as the provided website cues allow." The sentence is in every prompt; with no company address, or a page that gives no cues, the prompt carries the old code's line "Website style cues: unavailable, use a tasteful modern website hero style." instead of cues. A hard error of the reading call itself (the model bridge failing) still stops the run at that step: the flow format core runs has no step that catches a child's error
+
 ## v0.2.10 — unreleased
 
 - fix: the featured image step's instruction carries the picture rules of the blog image code that left core: one original landscape 16:9 hero image for a company blog post, in a clean, modern, editorial website style, as a polished marketing-editorial illustration or art-directed scene that makes the main business idea clear; no text, letters, logos, interface screenshots, watermarks or split-panel layouts; no named people, podcast guests, speakers or recognizable brands from the post. The brand voice may shape the look but is never drawn in the picture as a logo or a name. The prompt ends with closing sentences that state every one of these rules, also when a caller hands the step its prompt. The embedded step equals the image generator's own step, and a test pins that
