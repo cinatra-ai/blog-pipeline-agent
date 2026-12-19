@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.10 — unreleased
+
+- fix: the featured image step's instruction carries the picture rules of the blog image code that left core: one original landscape 16:9 hero image in a clean, modern, editorial website style; no text, letters, logos, interface screenshots, watermarks or split-panel layouts; no named people, podcast guests, speakers or recognizable brands from the post. The prompt ends with one sentence that states these rules, also when a caller hands the step its prompt. The embedded step equals the image generator's own step, and a test pins that
+
 ## v0.2.9 — unreleased
 
 - feat: the idea step is a choice of one stored idea that Cinatra draws (`metadata.cinatra.choice`); the pack's own screen for it, its field-renderer binding and its React peer are removed. Each offered idea is a row with its title and the start of its text, and the draft step receives the whole idea. An idea whose title (its first line, without a `Title:` label) is blank is not offered. With no idea left the run ends in front of the step with the plain reason, instead of showing an empty list
