@@ -184,6 +184,7 @@ test("#3033: every agent edge's range admits the child version the run embeds", 
     "@cinatra-ai/blog-image-generator-agent": caret("^0.1.4"),
     "@cinatra-ai/blog-linkedin-writer-agent": caret("^0.2.0"),
     "@cinatra-ai/context-selection-agent": caret("^0.1.1"),
+    "@cinatra-ai/web-scrape-agent": caret("^0.1.3"),
   });
 });
 
@@ -240,6 +241,7 @@ test("#3033: every embedded child declares a version its agent edge admits", () 
       "blog-draft-writer-agent-subflow",
       "blog-image-generator-agent-subflow",
       "blog-linkedin-writer-agent-subflow",
+      "web-scrape-agent-subflow",
     ],
   );
   for (const flow of embedded) {

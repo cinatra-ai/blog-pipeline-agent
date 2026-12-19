@@ -40,7 +40,7 @@ const CLOSING =
 // The sha-256 of the step's `data` (instruction, turn, model choice), keys in
 // sorted order: the value the image generator's test/picture-rules.test.mjs
 // pins for its own step.
-const INSTRUCTION_SHA256 = "82b50f5b8b1d6d50ecc6a5389233cd49c63af33cc7b886882e035271274b82e6";
+const INSTRUCTION_SHA256 = "3b689a62db4bab64f9eda0d316af2555162aa59778077844045e08564ad5268b";
 
 /** A JSON value with every object's keys in sorted order, as one string. */
 function canonical(value) {
