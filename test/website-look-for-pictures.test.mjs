@@ -224,7 +224,7 @@ test("a page that cannot be read gives no cues, and the run goes on to the image
   assert.equal(cues, "");
 });
 
-test("no company address: nothing is read, and the image step gets no cues (the picture is made as before)", () => {
+test("no company address: nothing is read, and the image step gets no cues (its prompt then carries the fallback line)", () => {
   for (const url of ["", "   ", "example.com", "ftp://example.com", "javascript:alert(1)"]) {
     const { cues, reads } = run(url);
     assert.equal(reads.length, 0, `${JSON.stringify(url)} is not read`);
@@ -246,7 +246,14 @@ test("the embedded image step declares the cues, passes them to its own step, an
   );
   assert.equal(edge.length, 1);
   assert.equal(refOf(edge[0].source_node), "blog-image-generator-agent__start");
-  assert.ok(generate.data.system.includes(`When \`websiteStyleCues\` is not empty: ${OLD_SENTENCE} `));
+  assert.ok(generate.data.system.includes(`## The company's website\n${OLD_SENTENCE} `));
+  assert.ok(
+    generate.data.system.includes(
+      'when it is empty, this line word for word: "Website style cues: unavailable, use a tasteful modern website hero style."',
+    ),
+    "with no cues the prompt carries the old code's fallback line",
+  );
+  assert.equal(sub.metadata.cinatra.packageVersion, "0.1.8", "the copy is labelled with the generator version it equals");
   assert.ok(generate.data.user.includes("{{ websiteStyleCues }}"));
   const into = oas.data_flow_connections.filter(
     (e) => refOf(e.destination_node) === "image_flow" && e.destination_input === "websiteStyleCues",
