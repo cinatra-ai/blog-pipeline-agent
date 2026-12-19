@@ -32,7 +32,7 @@ const RULES = [
   "- It is one original landscape 16:9 hero image for a company blog post.",
   "- It shows the main point of the post in a clean, modern, editorial website style. Prefer a polished marketing-editorial illustration or an art-directed scene that makes the main business idea clear.",
   "- It shows no text, no letters, no logos, no interface screenshots, no watermarks and no split-panel layout.",
-  "- It shows no named people, podcast guests, speakers or recognizable brands from the post.",
+  "- It shows no named people, and none of the podcast guests, speakers or recognizable brands that appear in the post as its subjects (other companies among them). The brand voice given for the run may shape the look, but no brand, the company's own included, is drawn in the picture as a logo or a name.",
 ];
 const CLOSING =
   '"Landscape 16:9. No text, letters, logos, interface screenshots, watermarks or split-panel layouts. No named people, podcast guests, speakers or recognizable brands from the post."';
@@ -40,7 +40,7 @@ const CLOSING =
 // The sha-256 of the step's `data` (instruction, turn, model choice), keys in
 // sorted order: the value the image generator's test/picture-rules.test.mjs
 // pins for its own step.
-const INSTRUCTION_SHA256 = "9851cdc457891d3df796706ed496ace5f60137e32a35872b839de6f288d8f077";
+const INSTRUCTION_SHA256 = "baeffce0e76dd8e86dfd97b4709dedc351892b8810ccc0069977595d0cd32a13";
 
 /** A JSON value with every object's keys in sorted order, as one string. */
 function canonical(value) {
