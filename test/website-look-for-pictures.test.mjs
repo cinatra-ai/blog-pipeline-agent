@@ -163,6 +163,17 @@ test("the web reading agent is a declared child, embedded as the pipeline embeds
   for (const id of ["schema_road", "schema_ref"]) {
     assert.deepEqual(copy.$referenced_components[`${PREFIX}${id}`].metadata, { cinatra: { publishes: false } });
   }
+  // The copy declares both differences, so it equals the source except for
+  // what it names (core's embedded copy check reads this record).
+  const declared = copy.metadata.cinatra.embeddedDifferences;
+  assert.deepEqual(
+    declared.map(({ step, path }) => ({ step, path })),
+    [
+      { step: "schema_road", path: "/metadata/cinatra" },
+      { step: "schema_ref", path: "/metadata/cinatra" },
+    ],
+  );
+  for (const { reason } of declared) assert.ok(typeof reason === "string" && reason.trim().length > 0);
 });
 
 test("the embedded reading step is the web reading agent's own, unchanged", () => {
