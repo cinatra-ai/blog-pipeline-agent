@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.12 — unreleased
+
+- fix: the embedded web reading agent copy declares its two differences from the source, in `metadata.cinatra.embeddedDifferences`: the steps `schema_road` and `schema_ref` carry `metadata.cinatra.publishes` false here, as this pack's publish gate asks of every step that is not read-only, while the source declares no metadata on them. The flow itself does not change; the copy is now equal to the source except for the differences it declares
+
 ## v0.2.11 — unreleased
 
 - feat: the featured image matches the company's website again, as the blog image code that left core made it. Before the image step the run reads the page at its company address through the embedded web reading agent (`@cinatra-ai/web-scrape-agent`) for the cues that code read there: the page title, the meta description, the theme colour and a sample of the visible text. They reach the image step as its `websiteStyleCues` input, whose instruction carries that code's sentence: "The image should feel like it belongs on the company's website and should match its visual tone, color direction, and level of sophistication as closely as the provided website cues allow." The sentence is in every prompt; with no company address, or a page that gives no cues, the prompt carries the old code's line "Website style cues: unavailable, use a tasteful modern website hero style." instead of cues. A hard error of the reading call itself (the model bridge failing) still stops the run at that step: the flow format core runs has no step that catches a child's error

@@ -7010,7 +7010,19 @@
           "toolboxes": [
             "web_search"
           ],
-          "packageVersion": "0.1.3"
+          "packageVersion": "0.1.3",
+          "embeddedDifferences": [
+            {
+              "step": "schema_road",
+              "path": "/metadata/cinatra",
+              "reason": "This copy marks the step as not publishing, as the pipeline's publish gate asks of every step that is not read-only; the source declares no metadata here."
+            },
+            {
+              "step": "schema_ref",
+              "path": "/metadata/cinatra",
+              "reason": "This copy marks the step as not publishing, as the pipeline's publish gate asks of every step that is not read-only; the source declares no metadata here."
+            }
+          ]
         }
       },
       "inputs": [
