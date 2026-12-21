@@ -5,7 +5,7 @@ project's merged pull request and release-tag history.
 
 ## v0.2.12 — unreleased
 
-- fix: the embedded web reading agent copy declares its two differences from the source, in `metadata.cinatra.embeddedDifferences`: the steps `schema_road` and `schema_ref` carry `metadata.cinatra.publishes` false here, as this pack's publish gate asks of every step that is not read-only, while the source declares no metadata on them. The flow itself does not change; the copy is now equal to the source except for the differences it declares (Refs cinatra-ai/cinatra#6391)
+- fix: the embedded web reading agent copy declares its two differences from the source, in `metadata.cinatra.embeddedDifferences`: the steps `schema_road` and `schema_ref` carry `metadata.cinatra.publishes` false here, as this pack's publish gate asks of every step that is not read-only, while the source declares no metadata on them. The flow itself does not change; the copy is now equal to the source except for the differences it declares
 
 ## v0.2.11 — unreleased
 
