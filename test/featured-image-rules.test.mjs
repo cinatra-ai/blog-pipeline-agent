@@ -40,7 +40,7 @@ const CLOSING =
 // The sha-256 of the step's `data` (instruction, turn, model choice), keys in
 // sorted order: the value the image generator's test/picture-rules.test.mjs
 // pins for its own step.
-const INSTRUCTION_SHA256 = "170aeb1a6e72fbdb3fd8666a8257e6031c6cca62c718e79c03c84316db808e8b";
+const INSTRUCTION_SHA256 = "d5f2f3cd40270c8bdb22f6269b2a1bdfbde3982b845bab156c78f3bf2a3d07f9";
 
 /** A JSON value with every object's keys in sorted order, as one string. */
 function canonical(value) {
@@ -73,4 +73,11 @@ test("the picture is filed from the record's prompt, so the rules reach it", () 
   const file = refs.file_image;
   assert.equal(file.data.tool, "artifact_image_generate");
   assert.match(file.data.input.prompt, /\{\{ image\.prompt \}\}$/);
+});
+
+test("the embedded image step is offered exactly one tool, the read tool of its context slot (cinatra-ai/blog-image-generator-agent#23)", () => {
+  assert.deepEqual(copy.metadata.cinatra.tools, ["artifact_representation_get"]);
+  assert.deepEqual(copy.data.toolbox_ids, []);
+  assert.match(system, /the one tool you may call is `artifact_representation_get`/);
+  assert.match(system, /Do NOT call any other MCP tool/);
 });

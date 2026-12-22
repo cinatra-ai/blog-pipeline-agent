@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.13 — unreleased
+
+- fix: the embedded image step can read the context of its imagePromptContext slot, as the image generator at version 0.1.10 does (cinatra-ai/blog-image-generator-agent#23). The copy now lists exactly one tool in `metadata.cinatra.tools`, `artifact_representation_get`, and its instruction allows that one read tool, for the content of a reference in `imagePromptContextContextSlotBindings`, instead of forbidding every tool. No other tool is offered. The copy still equals the generator step in its instruction, and the test pins that by the generator hash
+
 ## v0.2.12 — unreleased
 
 - fix: the embedded web reading agent copy declares its two differences from the source, in `metadata.cinatra.embeddedDifferences`: the steps `schema_road` and `schema_ref` carry `metadata.cinatra.publishes` false here, as this pack's publish gate asks of every step that is not read-only, while the source declares no metadata on them. The flow itself does not change; the copy is now equal to the source except for the differences it declares
