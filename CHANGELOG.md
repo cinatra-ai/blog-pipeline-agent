@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.14 — unreleased
+
+- feat: the reading of the company's web page declares that it may fail without stopping the run (`metadata.cinatra.optional` on the step `website_flow`, the pipeline's own declaration for its own step, with `riskClass` `read_only`). It tolerates both kinds of failure: a call that could not run (the model service did not answer, answered an error, the network was down) and a read that ran and reported it could not do its work. The default for its one read output, `items`, is the empty list, so the cues step writes no cues and the image step's prompt carries the old code's no-cues line, as the code that left core did on any failure of the read. This ends the stated limit of the v0.2.11 entry. The embedded web reading agent copy is now the source at 0.1.4: its `extract` step lists the one tool it is offered, `web_search`, in `metadata.cinatra.tools`, which the rules for an optional model step need; the step's instruction and call are unchanged. Nothing else in the flow changes
+
 ## v0.2.13 — unreleased
 
 - fix: the embedded image step can read the context of its imagePromptContext slot, as the image generator at version 0.1.10 does. The copy now lists exactly one tool in `metadata.cinatra.tools`, `artifact_representation_get`, and its instruction allows that one read tool, for the content of a reference in `imagePromptContextContextSlotBindings`, instead of forbidding every tool. No other tool is offered. The copy still equals the generator step in its instruction, and the test pins that by the generator hash

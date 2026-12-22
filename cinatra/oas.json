@@ -6987,8 +6987,20 @@
       },
       "metadata": {
         "cinatra": {
+          "riskClass": "read_only",
+          "requiresApproval": false,
+          "optional": {
+            "tolerates": [
+              "could_not_run",
+              "reported_failure"
+            ],
+            "defaults": {
+              "items": []
+            },
+            "reason": "Any failure of the page read, a call that could not run or a read that reported it could not do its work, gives no cues; the image step's prompt then carries the no-cues line."
+          },
           "packageName": "@cinatra-ai/web-scrape-agent",
-          "description": "Child FlowNode to @cinatra-ai/web-scrape-agent, the web reading agent. It reads the company's website, the one page at the run's company address, for the four style cues the former blog image code read there, so the featured image can match the website's look. A page it cannot read is recorded as a failure and gives no cues; the run goes on.",
+          "description": "Child FlowNode to @cinatra-ai/web-scrape-agent, the web reading agent. It reads the company's website, the one page at the run's company address, for the four style cues the former blog image code read there, so the featured image can match the website's look. A page it cannot read is recorded as a failure and gives no cues; the run goes on. The read may fail without stopping the run (metadata.cinatra.optional): both a call that could not run and a read that reported it could not do its work are tolerated, and the next step gets no items, so the image step's prompt carries the no-cues line.",
           "publishes": false
         }
       }
@@ -7010,7 +7022,7 @@
           "toolboxes": [
             "web_search"
           ],
-          "packageVersion": "0.1.3",
+          "packageVersion": "0.1.4",
           "embeddedDifferences": [
             {
               "step": "schema_road",
@@ -7786,8 +7798,11 @@
             "cinatra": {
               "riskClass": "read_only",
               "requiresApproval": false,
+              "tools": [
+                "web_search"
+              ],
               "packageName": "@cinatra-ai/web-scrape-agent",
-              "description": "Single ApiNode \u2192 /api/llm-bridge. The agent's operating instructions are inline in data.system (no embedded skill bundle) and injects the web_search tool via metadata.cinatra.toolboxes. The LLM uses web_search to fetch each URL and aggregates structured items per outputSchema."
+              "description": "Single ApiNode \u2192 /api/llm-bridge. The agent's operating instructions are inline in data.system (no embedded skill bundle) and attaches the built-in web_search tool through data.toolbox_ids. metadata.cinatra.tools declares what the step is offered, by the built-in kind of the tool: web_search for the search, and no other tool. The LLM uses web_search to fetch each URL and aggregates structured items per outputSchema."
             }
           }
         },
