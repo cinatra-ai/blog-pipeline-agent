@@ -41,8 +41,8 @@ const OLD_SENTENCE =
   "The image should feel like it belongs on the company's website and should match its visual tone, color direction, and level of sophistication as closely as the provided website cues allow.";
 
 // The sha-256 of the web reading agent's own `extract` step `data` (instruction,
-// turn, model choice, toolbox), keys in sorted order, at that package's 0.1.3
-// (cinatra-ai/web-scrape-agent 3ba1e08). The copy embedded here must equal it.
+// turn, model choice, toolbox), keys in sorted order, at that package's 0.1.4
+// (cinatra-ai/web-scrape-agent bf465218; 0.1.3 has the same `data`). The copy embedded here must equal it.
 const READER_EXTRACT_SHA256 = "79ce162c91e6bcd4aba1b9f5135d982ca8170927741d980b789a79b801a6419a";
 
 const refOf = (r) => r?.$component_ref;
@@ -90,10 +90,19 @@ function extract(step, text) {
   return outputs;
 }
 
+/** A reading that could not run (the model service did not answer, answered an error, the network was down). */
+const COULD_NOT_RUN = Symbol("could not run");
+/** A reading that ran and reported that it could not do its work (the bridge's declared failure). */
+const REPORTED_FAILURE = Symbol("reported failure");
+const KIND_OF = new Map([[COULD_NOT_RUN, "could_not_run"], [REPORTED_FAILURE, "reported_failure"]]);
+
 /**
  * Runs the steps from write_draft's successor to image_flow with `companyUrl`
  * on the run's start. `read(inputs)` answers the web reading step's outputs.
- * Returns the cues image_flow is given and the inputs of every reading made.
+ * Returns the cues image_flow is given and the inputs of every reading made. A reading may answer COULD_NOT_RUN or
+ * REPORTED_FAILURE: the application wraps a step its agent declared optional (metadata.cinatra.optional,
+ * cinatra-ai/cinatra#6415) at load time, so a tolerated kind goes on with the declared defaults and any other kind
+ * ends the run at that step (`stopped`, no cues).
  */
 function run(companyUrl, read = () => assert.fail("no reading was expected")) {
   const produced = new Map([["start.companyUrl", companyUrl], ["start.cinatra_run_id", "run-1"]]);
@@ -130,7 +139,13 @@ function run(companyUrl, read = () => assert.fail("no reading was expected")) {
       branch = node.mapping[inputs.verdict] ?? "default";
     } else if (node.component_type === "FlowNode") {
       reads.push(inputs);
-      for (const [k, v] of Object.entries(read(inputs))) produced.set(`${id}.${k}`, v);
+      let answer = read(inputs);
+      if (KIND_OF.has(answer)) {
+        const declared = node.metadata?.cinatra?.optional;
+        if (!declared?.tolerates?.includes(KIND_OF.get(answer))) return { stopped: id, cues: undefined, reads };
+        answer = { ...declared.defaults };
+      }
+      for (const [k, v] of Object.entries(answer)) produced.set(`${id}.${k}`, v);
     } else throw new Error(`${id}: a step kind this trace does not run`);
     id = next(id, branch);
   }
@@ -181,6 +196,61 @@ test("the embedded reading step is the web reading agent's own, unchanged", () =
   assert.deepEqual(extractStep.data.toolbox_ids, ["web_search"], "it reads the page through the web_search tool");
   const digest = createHash("sha256").update(canonical(extractStep.data)).digest("hex");
   assert.equal(digest, READER_EXTRACT_SHA256, "the copy differs from the web reading agent's own step");
+  // The step's tool offer as the source declares it at 0.1.4: a model step in an optional step names its tools.
+  assert.deepEqual(extractStep.metadata.cinatra.tools, ["web_search"]);
+  assert.equal(refs[READER_COPY].metadata.cinatra.packageVersion, "0.1.4");
+});
+
+test("the website reading may fail without stopping the run: it tolerates both kinds of failure, with the default the cues step reads as no page", () => {
+  // The agent in charge of the step declares it, for its own step (cinatra-ai/cinatra#6415): the one step that is
+  // declared optional here is the web reading child, and nothing that publishes, writes or asks a person is.
+  const declared = Object.entries(refs).filter(([, c]) => c.metadata?.cinatra?.optional !== undefined);
+  assert.deepEqual(declared.map(([id]) => id), ["website_flow"]);
+  const step = refs.website_flow;
+  assert.equal(step.component_type, "FlowNode");
+  assert.equal(step.metadata.cinatra.riskClass, "read_only");
+  assert.notEqual(step.metadata.cinatra.requiresApproval, true);
+  assert.equal(step.metadata.cinatra.publishes, false);
+  const optional = step.metadata.cinatra.optional;
+  assert.deepEqual(Object.keys(optional).sort(), ["defaults", "reason", "tolerates"]);
+  assert.deepEqual(optional.tolerates, ["could_not_run", "reported_failure"]);
+  assert.deepEqual(optional.defaults, { items: [] });
+  assert.ok(typeof optional.reason === "string" && optional.reason.length >= 1 && optional.reason.length <= 200);
+  // The default is an output the child declares and satisfies its schema; it is the one output a data edge reads.
+  const items = refs[READER_COPY].outputs.find((o) => o.title === "items");
+  assert.equal(items.type, "array");
+  const read = oas.data_flow_connections.filter((e) => refOf(e.source_node) === "website_flow").map((e) => e.source_output);
+  assert.deepEqual(read, ["items"]);
+  // Exactly one next step, as the declaration needs.
+  assert.deepEqual(
+    oas.control_flow_connections.filter((e) => refOf(e.from_node) === "website_flow").map((e) => refOf(e.to_node)),
+    ["website_cues_text_wrap"],
+  );
+  // The child's own steps are reads: no step inside it publishes or asks a person.
+  for (const c of Object.values(refs[READER_COPY].$referenced_components)) {
+    assert.notEqual(c.metadata?.cinatra?.publishes, true, `${c.id} publishes`);
+    assert.ok(!/Input|Wait/.test(c.component_type), `${c.id} waits for a person or a trigger`);
+  }
+});
+
+test("a page read that could not run, or ran and reported it could not do its work, gives no cues and the run goes on to the image step", () => {
+  for (const failure of [COULD_NOT_RUN, REPORTED_FAILURE]) {
+    const { cues, reads, stopped } = run("https://example.com", () => failure);
+    assert.equal(stopped, undefined, `${KIND_OF.get(failure)} stops the run`);
+    assert.equal(reads.length, 1);
+    assert.equal(cues, "", `${KIND_OF.get(failure)} gives no cues, so the prompt carries the no-cues line`);
+  }
+});
+
+test("a kind of failure the step does not declare still stops the run (the trace follows the declaration, not a blanket catch)", () => {
+  const saved = refs.website_flow.metadata.cinatra.optional.tolerates;
+  refs.website_flow.metadata.cinatra.optional.tolerates = ["could_not_run"];
+  try {
+    assert.equal(run("https://example.com", () => REPORTED_FAILURE).stopped, "website_flow");
+    assert.equal(run("https://example.com", () => COULD_NOT_RUN).stopped, undefined);
+  } finally {
+    refs.website_flow.metadata.cinatra.optional.tolerates = saved;
+  }
 });
 
 test("a company address: the page is read once, for the four cues the old code read, and they reach the image step", () => {
