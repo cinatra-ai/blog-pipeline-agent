@@ -5412,7 +5412,34 @@
               "maxItems": 1
             }
           ],
-          "packageVersion": "0.2.2"
+          "packageVersion": "0.2.4",
+          "embeddedDifferences": [
+            {
+              "step": "end",
+              "path": "/outputs/2/cinatra",
+              "reason": "The pipeline files the draft itself: its write_draft step makes the blog post artifact while the run goes on, so the embedded end declares none and the same draft is not filed twice."
+            },
+            {
+              "step": "start",
+              "path": "/inputs",
+              "reason": "The pipeline hands the copy its project id and starts it with an empty list of attached ideas: the step in front of it already hands the writer the chosen idea as its idea input, so no background context is asked for, and the source start declares neither input."
+            },
+            {
+              "step": "start",
+              "path": "/metadata/cinatra/hidden",
+              "reason": "The two inputs the pipeline adds to the start (the project id and the empty list of references) are not fields a person fills."
+            },
+            {
+              "step": "write",
+              "path": "/inputs/8/json_schema",
+              "reason": "The pipeline feeds this input the empty list from the start of the copy, because the step in front of it already gives the background; the source takes the value as text."
+            },
+            {
+              "step": "write",
+              "path": "/inputs/8/type",
+              "reason": "The pipeline feeds this input the empty list from the start of the copy, because the step in front of it already gives the background; the source takes the value as text."
+            }
+          ]
         }
       },
       "inputs": [
@@ -7975,7 +8002,29 @@
               "maxItems": 1
             }
           ],
-          "packageVersion": "0.1.8"
+          "packageVersion": "0.1.10",
+          "embeddedDifferences": [
+            {
+              "step": "generate",
+              "path": "/inputs/4/json_schema",
+              "reason": "The pipeline feeds this input the empty list from the start of the copy, because the step in front of it already gives the background; the source takes the value as text."
+            },
+            {
+              "step": "generate",
+              "path": "/inputs/4/type",
+              "reason": "The pipeline feeds this input the empty list from the start of the copy, because the step in front of it already gives the background; the source takes the value as text."
+            },
+            {
+              "step": "start",
+              "path": "/inputs",
+              "reason": "The pipeline hands the copy its project id and starts it with an empty list of attached blog posts: the step in front of it already hands the image generator the drafted post as its post input, so no background context is asked for, and the source start declares neither input."
+            },
+            {
+              "step": "start",
+              "path": "/metadata/cinatra/hidden",
+              "reason": "The two inputs the pipeline adds to the start (the project id and the empty list of references) are not fields a person fills."
+            }
+          ]
         }
       },
       "inputs": [
@@ -9825,6 +9874,13 @@
           "type": "flow",
           "packageName": "@cinatra-ai/blog-linkedin-writer-agent",
           "packageVersion": "0.2.0",
+          "embeddedDifferences": [
+            {
+              "step": "end",
+              "path": "/outputs/0/cinatra",
+              "reason": "The pipeline files the LinkedIn post itself, in its write_linkedin step, so the embedded end declares no artifact and the same post is not filed twice."
+            }
+          ],
           "hitlScreens": [],
           "llm": {
             "preferredProvider": "openai",

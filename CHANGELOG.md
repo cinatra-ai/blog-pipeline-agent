@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.15 — unreleased
+
+- chore: the embedded copies of the draft writer, the image generator and the LinkedIn writer record the source version each one equals (0.2.4, 0.1.10 and 0.2.0) and declare, in `metadata.cinatra.embeddedDifferences`, each place where the pipeline differs from its source, with the reason: the pipeline files the draft and the LinkedIn post itself, so the embedded ends declare no artifact; and the writer and the image generator get their project id and an empty list of background references from the start of the copy. No step of the flow changes
+
 ## v0.2.14 — unreleased
 
 - feat: the reading of the company's web page declares that it may fail without stopping the run (`metadata.cinatra.optional` on the step `website_flow`, the pipeline's own declaration for its own step, with `riskClass` `read_only`). It tolerates both kinds of failure: a call that could not run (the model service did not answer, answered an error, the network was down) and a read that ran and reported it could not do its work. The default for its one read output, `items`, is the empty list, so the cues step writes no cues and the image step's prompt carries the old code's no-cues line, as the code that left core did on any failure of the read. This ends the stated limit of the v0.2.11 entry. The embedded web reading agent copy is now the source at 0.1.4: its `extract` step lists the one tool it is offered, `web_search`, in `metadata.cinatra.tools`, which the rules for an optional model step need; the step's instruction and call are unchanged. Nothing else in the flow changes
