@@ -334,7 +334,7 @@ test("the embedded image step declares the cues, passes them to its own step, an
     ),
     "with no cues the prompt carries the old code's fallback line",
   );
-  assert.equal(sub.metadata.cinatra.packageVersion, "0.1.8", "the copy is labelled with the generator version it equals");
+  assert.equal(sub.metadata.cinatra.packageVersion, "0.1.10", "the copy is labelled with the generator version it equals");
   assert.ok(generate.data.user.includes("{{ websiteStyleCues }}"));
   const into = oas.data_flow_connections.filter(
     (e) => refOf(e.destination_node) === "image_flow" && e.destination_input === "websiteStyleCues",
