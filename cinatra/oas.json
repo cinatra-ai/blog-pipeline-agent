@@ -283,6 +283,9 @@
       "$component_ref": "write_draft"
     },
     {
+      "$component_ref": "write_excerpt"
+    },
+    {
       "$component_ref": "website_cues_wrap"
     },
     {
@@ -1028,12 +1031,26 @@
     },
     {
       "component_type": "ControlFlowEdge",
-      "id": "write_draft->website_cues_wrap",
-      "name": "write_draft->website_cues_wrap",
+      "id": "write_draft->write_excerpt",
+      "name": "write_draft->write_excerpt",
       "description": "",
       "metadata": {},
       "from_node": {
         "$component_ref": "write_draft"
+      },
+      "from_branch": null,
+      "to_node": {
+        "$component_ref": "write_excerpt"
+      }
+    },
+    {
+      "component_type": "ControlFlowEdge",
+      "id": "write_excerpt->website_cues_wrap",
+      "name": "write_excerpt->website_cues_wrap",
+      "description": "",
+      "metadata": {},
+      "from_node": {
+        "$component_ref": "write_excerpt"
       },
       "from_branch": null,
       "to_node": {
@@ -2529,6 +2546,51 @@
       "source_output": "cinatra_run_id",
       "destination_node": {
         "$component_ref": "write_draft"
+      },
+      "destination_input": "cinatra_run_id"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "artifactId:write_draft->write_excerpt.objectId",
+      "name": "artifactId:write_draft->write_excerpt",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "write_draft"
+      },
+      "source_output": "artifactId",
+      "destination_node": {
+        "$component_ref": "write_excerpt"
+      },
+      "destination_input": "objectId"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "excerpt:draft_flow->write_excerpt.excerpt",
+      "name": "excerpt:draft_flow->write_excerpt",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "draft_flow"
+      },
+      "source_output": "excerpt",
+      "destination_node": {
+        "$component_ref": "write_excerpt"
+      },
+      "destination_input": "excerpt"
+    },
+    {
+      "component_type": "DataFlowEdge",
+      "id": "cinatra_run_id:start->write_excerpt.cinatra_run_id",
+      "name": "cinatra_run_id:start->write_excerpt",
+      "description": "",
+      "metadata": {},
+      "source_node": {
+        "$component_ref": "start"
+      },
+      "source_output": "cinatra_run_id",
+      "destination_node": {
+        "$component_ref": "write_excerpt"
       },
       "destination_input": "cinatra_run_id"
     },
@@ -6883,6 +6945,47 @@
           "publishes": false,
           "packageName": "@cinatra-ai/blog-pipeline-agent",
           "description": "The mid-run write of plan (C) section 6.1 step 3: the draft becomes a blog-post artifact while the run is still going, so the review that follows opens on an immutable revision of the real post instead of on loose text. The reference it returns is what the projection hands the review step and what the picture is filed against."
+        }
+      }
+    },
+    "write_excerpt": {
+      "component_type": "ApiNode",
+      "id": "write_excerpt",
+      "name": "Save the excerpt on the blog post",
+      "url": "{{CINATRA_BASE_URL}}/api/agents/passthrough",
+      "http_method": "POST",
+      "data": {
+        "tool": "objects_update",
+        "input": {
+          "objectId": "{{ objectId }}",
+          "data": "{# pyagentspec-input-hint: {{ excerpt }} #}{% if excerpt %}{\"postExcerpt\":{{ excerpt | tojson }}}{% else %}{}{% endif %}"
+        },
+        "agent_run_id": "{{ cinatra_run_id }}"
+      },
+      "inputs": [
+        {
+          "title": "objectId",
+          "type": "string"
+        },
+        {
+          "title": "excerpt",
+          "type": "string",
+          "default": ""
+        },
+        {
+          "title": "cinatra_run_id",
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputs": [],
+      "metadata": {
+        "cinatra": {
+          "riskClass": "write",
+          "requiresApproval": false,
+          "publishes": false,
+          "packageName": "@cinatra-ai/blog-pipeline-agent",
+          "description": "Saves the draft writer's excerpt on the blog post. An empty excerpt leaves the post unchanged."
         }
       }
     },
