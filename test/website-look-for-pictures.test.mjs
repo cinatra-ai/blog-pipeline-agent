@@ -10,7 +10,7 @@
 // (@cinatra-ai/web-scrape-agent), as it embeds its other children, and hands
 // the cues to the image step's declared `websiteStyleCues` input:
 //
-//   write_draft -> website_cues_wrap (template) -> website_cues_request (jq) ->
+//   write_draft -> write_excerpt -> website_cues_wrap (template) -> website_cues_request (jq) ->
 //   website_cues_branch: read -> website_flow (the web reading agent) ->
 //   website_cues_text_wrap (template) -> website_cues_text (jq) -> image_flow;
 //   any other verdict -> website_cues_text_wrap, no read, the empty cues.
@@ -97,7 +97,7 @@ const REPORTED_FAILURE = Symbol("reported failure");
 const KIND_OF = new Map([[COULD_NOT_RUN, "could_not_run"], [REPORTED_FAILURE, "reported_failure"]]);
 
 /**
- * Runs the steps from write_draft's successor to image_flow with `companyUrl`
+ * Runs the steps from write_excerpt's successor to image_flow with `companyUrl`
  * on the run's start. `read(inputs)` answers the web reading step's outputs.
  * Returns the cues image_flow is given and the inputs of every reading made. A reading may answer COULD_NOT_RUN or
  * REPORTED_FAILURE: the application wraps a step its agent declared optional (metadata.cinatra.optional,
@@ -126,7 +126,7 @@ function run(companyUrl, read = () => assert.fail("no reading was expected")) {
     const edge = edges.find((e) => (e.from_branch ?? null) === branch) ?? edges.find((e) => e.from_branch === "default");
     return refOf(edge.to_node);
   };
-  let id = next("write_draft", null);
+  let id = next("write_excerpt", null);
   for (let guard = 0; guard < 20; guard += 1) {
     if (id === "image_flow") return { cues: inputsOf("image_flow", "websiteStyleCues").websiteStyleCues, reads };
     const node = refs[id];
