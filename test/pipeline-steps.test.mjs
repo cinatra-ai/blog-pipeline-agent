@@ -213,6 +213,48 @@ test("the draft is written while the run is still going, as a blog-post artifact
   assert.deepEqual(returned, ["artifactId", "representationRevisionId"]);
 });
 
+test("the run updates the filed post immediately before gathering website cues", () => {
+  assert.deepEqual(toolNodes("objects_update"), ["write_excerpt"]);
+  const step = parts.write_excerpt;
+  assert.equal(step.url, "{{CINATRA_BASE_URL}}/api/agents/passthrough");
+  assert.equal(step.http_method, "POST");
+  assert.equal(step.data.agent_run_id, "{{ cinatra_run_id }}");
+  assert.equal(step.data.input.objectId, "{{ objectId }}");
+  assert.deepEqual(Object.keys(step.data.input).sort(), ["data", "objectId"]);
+
+  for (const [from, to] of [["write_draft", "write_excerpt"], ["write_excerpt", "website_cues_wrap"]]) {
+    const edges = oas.control_flow_connections.filter((e) => e.from_node.$component_ref === from);
+    assert.deepEqual(edges.map((e) => [e.from_branch, e.to_node.$component_ref]), [[null, to]]);
+  }
+  const inputs = oas.data_flow_connections
+    .filter((e) => e.destination_node.$component_ref === "write_excerpt")
+    .map((e) => [e.destination_input, e.source_node.$component_ref, e.source_output]);
+  assert.deepEqual(inputs.sort(), [
+    ["cinatra_run_id", "start", "cinatra_run_id"],
+    ["excerpt", "draft_flow", "excerpt"],
+    ["objectId", "write_draft", "artifactId"],
+  ]);
+});
+
+function renderExcerptPatch(excerpt) {
+  const template = parts.write_excerpt.data.input.data.replace(/\{#[\s\S]*?#\}/g, "");
+  const branches = template.match(/^\s*\{%\s*if\s+excerpt\s*%\}([\s\S]*?)\{%\s*else\s*%\}([\s\S]*?)\{%\s*endif\s*%\}\s*$/);
+  assert.ok(branches, "write_excerpt: unsupported conditional");
+
+  // Validate both branches before substituting any user text.
+  const slot = /\{\{\s*excerpt\s*\|\s*tojson\s*\}\}/g;
+  for (const branch of branches.slice(1)) {
+    assert.doesNotMatch(branch.replace(slot, ""), /\{[{%#]/, "write_excerpt: unsupported template form");
+  }
+  return (excerpt ? branches[1] : branches[2]).replace(slot, () => JSON.stringify(excerpt));
+}
+
+test("the post gets only the JSON-escaped excerpt, or an empty patch for an empty excerpt", () => {
+  const excerpt = 'She said "hello" \\ again\nwith a backtick `';
+  assert.deepEqual(JSON.parse(renderExcerptPatch(excerpt)), { postExcerpt: excerpt });
+  assert.deepEqual(JSON.parse(renderExcerptPatch("")), {});
+});
+
 test("the relation row says which idea this draft came from", () => {
   const write = toolNodes("artifact_materialize")[0];
   assert.ok(at(write) < at("complete_write"));

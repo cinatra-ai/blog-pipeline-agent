@@ -5,6 +5,7 @@ project's merged pull request and release-tag history.
 
 ## v0.2.15 — unreleased
 
+- feat: the pipeline saves the draft writer's excerpt on the blog post as `postExcerpt` when the excerpt is present
 - chore: the embedded copies of the draft writer, the image generator and the LinkedIn writer record the source version each one equals (0.2.4, 0.1.10 and 0.2.0) and declare, in `metadata.cinatra.embeddedDifferences`, each place where the pipeline differs from its source, with the reason: the pipeline files the draft and the LinkedIn post itself, so the embedded ends declare no artifact; and the writer and the image generator get their project id and an empty list of background references from the start of the copy. No step of the flow changes
 
 ## v0.2.14 — unreleased
