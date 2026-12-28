@@ -58,6 +58,13 @@ const OFFERED = run("offer_wrap", "offer", {
 
 const chosen = (...ids) => JSON.stringify({ selected: ids.map((id) => ({ id, title: "as drawn" })) });
 
+/** The stored answer the host resumes a step with when files were attached to it (cinatra-ai/cinatra#7570). */
+const withFile = (text) =>
+  JSON.stringify({
+    text,
+    attachments: [{ artifactId: "file-1", representationRevisionId: "file-rev-1", digest: "sha256:0", mime: "text/plain", originKind: "upload" }],
+  });
+
 describe("the idea step's rows", () => {
   it("are the offered ideas, each with an id that is its position in the list, its title and its detail", () => {
     assert.equal(CHOICE.rowsFrom, "ideas");
@@ -257,6 +264,15 @@ describe("the pick at the reserve step", () => {
     assert.equal(result.verdict, "ok");
     assert.equal(result.ideaArtifactId, "idea-b");
     assert.equal(result.ideaRevisionId, "rev-b");
+  });
+
+  // red-first-pin: an idea picked with an attached file ended the run as nothing picked (cinatra-ai/cinatra#7570)
+  it("takes the same idea when the answer came with an attached file, and refuses the same picks", () => {
+    const pickOf = (selectedIdeaJson) => run("reserve_pick_wrap", "reserve_pick", { selectedIdeaJson, ideas: OFFERED });
+    assert.equal(pickOf(withFile(chosen("idea-2"))).ideaArtifactId, "idea-b");
+    for (const pick of [chosen("idea-2"), chosen(), chosen("idea-3"), ""]) {
+      assert.deepEqual(pickOf(withFile(pick)), pickOf(pick));
+    }
   });
 
   for (const [name, pick] of [
