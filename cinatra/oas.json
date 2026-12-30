@@ -5474,7 +5474,7 @@
               "maxItems": 1
             }
           ],
-          "packageVersion": "0.2.4",
+          "packageVersion": "0.2.5",
           "embeddedDifferences": [
             {
               "step": "end",
@@ -6849,8 +6849,9 @@
             "cinatra": {
               "riskClass": "read_only",
               "requiresApproval": false,
+              "tools": [],
               "packageName": "@cinatra-ai/blog-draft-writer-agent",
-              "description": "Single ApiNode \u2192 /api/llm-bridge. The agent's operating instructions are inline in data.system (no embedded skill bundle). Single bridge invocation; no toolbox is declared, so platform default-toolbox injection applies. Caller chains @cinatra-ai/web-research-agent upstream if research is needed."
+              "description": "Single ApiNode \u2192 /api/llm-bridge. The agent's operating instructions are inline in data.system (no embedded skill bundle). Single bridge invocation; an empty toolbox list (data.toolbox_ids) and an empty tool list (metadata.cinatra.tools), so the step is offered no tool. Caller chains @cinatra-ai/web-research-agent upstream if research is needed."
             }
           }
         },
@@ -9976,7 +9977,7 @@
         "cinatra": {
           "type": "flow",
           "packageName": "@cinatra-ai/blog-linkedin-writer-agent",
-          "packageVersion": "0.2.0",
+          "packageVersion": "0.2.1",
           "embeddedDifferences": [
             {
               "step": "end",
@@ -10346,8 +10347,9 @@
             "cinatra": {
               "riskClass": "read_only",
               "requiresApproval": false,
+              "tools": [],
               "packageName": "@cinatra-ai/blog-linkedin-writer-agent",
-              "description": "Single ApiNode \u2192 /api/llm-bridge. The agent's operating instructions are inline in data.system (no embedded skill bundle). Single bridge invocation; no toolbox is declared, so platform default-toolbox injection applies. No skill-id declarations are used."
+              "description": "Single ApiNode \u2192 /api/llm-bridge. The agent's operating instructions are inline in data.system (no embedded skill bundle). Single bridge invocation; an empty toolbox list (data.toolbox_ids) and an empty tool list (metadata.cinatra.tools), so the step is offered no tool. No skill-id declarations are used."
             }
           }
         },
