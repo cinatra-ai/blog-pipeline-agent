@@ -3,6 +3,10 @@
 All notable changes to this project are documented here, derived from the
 project's merged pull request and release-tag history.
 
+## v0.2.16 — unreleased
+
+- chore: the embedded copies of the draft writer and the LinkedIn writer are the sources at 0.2.5 and 0.2.1. In each, the `write` step now states its empty tool list (`metadata.cinatra.tools`) and describes it, as the source does. No step, instruction or call of the flow changes
+
 ## v0.2.15 — unreleased
 
 - feat: the pipeline saves the draft writer's excerpt on the blog post as `postExcerpt` when the excerpt is present
